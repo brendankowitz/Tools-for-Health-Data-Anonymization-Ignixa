@@ -5,7 +5,7 @@
   
   <PropertyGroup>
     <!-- Define supported frameworks centrally -->
-    <SupportedTargetFrameworks>net8.0;net9.0</SupportedTargetFrameworks>
+    <SupportedTargetFrameworks>net9.0</SupportedTargetFrameworks>
     
     <!-- Common properties for all projects -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
@@ -16,9 +16,9 @@
     
     <!-- Package metadata for libraries -->
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Copyright>Copyright © Microsoft Corporation. All rights reserved.</Copyright>
+    <Copyright>Copyright (c) Microsoft Corporation and Ignixa Contributors. All rights reserved.</Copyright>
     <Company>Microsoft Corporation</Company>
-    <Product>Microsoft Health Data Anonymization Tools</Product>
+    <Product>Ignixa Anonymizer</Product>
     
     <!-- Version information - Use BUILD_VERSION from pipeline if available -->
     <VersionPrefix Condition="'$(BUILD_VERSION)' != ''">$(BUILD_VERSION)</VersionPrefix>
@@ -27,10 +27,6 @@
   </PropertyGroup>
 
   <!-- Framework-specific configurations -->
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
-    <DefineConstants>$(DefineConstants);NET8_0_OR_GREATER</DefineConstants>
-  </PropertyGroup>
-
   <PropertyGroup Condition="'$(TargetFramework)' == 'net9.0'">
     <DefineConstants>$(DefineConstants);NET9_0_OR_GREATER</DefineConstants>
   </PropertyGroup>
