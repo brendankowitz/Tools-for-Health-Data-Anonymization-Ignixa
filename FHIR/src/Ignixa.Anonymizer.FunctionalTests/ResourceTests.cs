@@ -32,7 +32,7 @@ namespace Ignixa.Anonymizer.FunctionalTests
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-special-content.json"), ResourceTestsFile("patient-special-content-target.json"));
         }
 
-        [Fact(Skip = "Ignixa SDK bug: _birthDate without birthDate produces empty InstanceType on all children, preventing dateShift from finding dateTime nodes")]
+        [Fact(Skip = "Ignixa SDK bug: _birthDate without birthDate produces empty InstanceType on all children - https://github.com/brendankowitz/ignixa-fhir/issues/216")]
         public void GivenAPatientResourceWithNullDatetime_WhenAnonymizing_ThenAnonymizedJsonShouldBeReturned()
         {
             AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-config.json"), _schema);

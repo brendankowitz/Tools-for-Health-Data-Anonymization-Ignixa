@@ -15,11 +15,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.Core.Unit
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.FunctionalTests", "src\Ignixa.Anonymizer.FunctionalTests\Ignixa.Anonymizer.FunctionalTests.csproj", "{E3AE92AA-1C32-4533-B220-2C3DB4B3BF66}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.CommandLineTool", "src\Ignixa.Anonymizer.CommandLineTool\Ignixa.Anonymizer.CommandLineTool.csproj", "{14F63B12-5A81-4706-A0D9-F07693DA3089}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.AzureDataFactoryPipeline", "src\Ignixa.Anonymizer.AzureDataFactoryPipeline\Ignixa.Anonymizer.AzureDataFactoryPipeline.csproj", "{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.AzureDataFactoryPipeline.UnitTests", "src\Ignixa.Anonymizer.AzureDataFactoryPipeline.UnitTests\Ignixa.Anonymizer.AzureDataFactoryPipeline.UnitTests.csproj", "{60018A51-8D65-4599-8A0E-B691F94D5AFA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.Cli", "src\Ignixa.Anonymizer.Cli\Ignixa.Anonymizer.Cli.csproj", "{14F63B12-5A81-4706-A0D9-F07693DA3089}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Abstractions", "..\..\ignixa-fhir\src\Core\Ignixa.Abstractions\Ignixa.Abstractions.csproj", "{71474B81-0988-4085-9098-0B33138953B2}"
 EndProject
@@ -55,14 +51,6 @@ Global
 		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Release|Any CPU.Build.0 = Release|Any CPU
-		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}.Release|Any CPU.Build.0 = Release|Any CPU
-		{60018A51-8D65-4599-8A0E-B691F94D5AFA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{60018A51-8D65-4599-8A0E-B691F94D5AFA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{60018A51-8D65-4599-8A0E-B691F94D5AFA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{60018A51-8D65-4599-8A0E-B691F94D5AFA}.Release|Any CPU.Build.0 = Release|Any CPU
 		{71474B81-0988-4085-9098-0B33138953B2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{71474B81-0988-4085-9098-0B33138953B2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{71474B81-0988-4085-9098-0B33138953B2}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -96,8 +84,6 @@ Global
 		{25653F35-598C-4312-9C29-6F1E96DF1FFE} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
 		{E3AE92AA-1C32-4533-B220-2C3DB4B3BF66} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
 		{14F63B12-5A81-4706-A0D9-F07693DA3089} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{60018A51-8D65-4599-8A0E-B691F94D5AFA} = {4273D1F5-D916-4291-8B60-7D74202D425E}
 		{71474B81-0988-4085-9098-0B33138953B2} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
 		{5F782F5D-1694-4EEF-9329-573CF4E3EB47} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
 		{F752A4F8-F07F-446C-B7AA-A4CB5DF65886} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
