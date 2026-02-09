@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
-using Microsoft.Health.Fhir.Anonymizer.Core.Models;
+using System.Collections.Generic;
+using System.Linq;
+using Ignixa.Serialization.SourceNodes;
+using Ignixa.Specification.Generated;
 using Microsoft.Health.Fhir.Anonymizer.Core.Utility;
 using Xunit;
 
@@ -9,6 +9,8 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Utility
 {
     public class PostalCodeUtilityTests
     {
+        private readonly R4CoreSchemaProvider _schema = new();
+
         public static IEnumerable<object[]> GetPostalCodeDataForRedact()
         {
             yield return new object[] { "98052" };
@@ -31,8 +33,10 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Utility
         [MemberData(nameof(GetPostalCodeDataForRedact))]
         public void GivenAPostalCode_WhenRedact_ThenDigitsShouldBeRedacted(string postalCode)
         {
-            var node = ElementNode.FromElement(new FhirString(postalCode).ToTypedElement());
-            node.Name = "postalCode";
+            var json = $$$"""{"resourceType":"Patient","address":[{"postalCode":"{{{postalCode}}}"}]}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
+            var node = element.Children("address").First().Children("postalCode").First();
             var processResult = PostalCodeUtility.RedactPostalCode(node, false, null);
 
             Assert.Null(node.Value);
@@ -43,11 +47,13 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Utility
         [MemberData(nameof(GetPostalCodeDataForPartialRedact))]
         public void GivenAPostalCode_WhenPartialRedact_ThenPartialDigitsShouldBeRedacted(string postalCode, string expectedPostalCode)
         {
-            var node = ElementNode.FromElement(new FhirString(postalCode).ToTypedElement());
-            node.Name = "postalCode";
+            var json = $$$"""{"resourceType":"Patient","address":[{"postalCode":"{{{postalCode}}}"}]}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
+            var node = element.Children("address").First().Children("postalCode").First();
             var processResult = PostalCodeUtility.RedactPostalCode(node, true, new List<string>() { "203", "556" });
 
-            Assert.Equal(expectedPostalCode.ToString(), node.Value);
+            Assert.Equal(expectedPostalCode, node.Value.ToString());
             Assert.True(processResult.IsAbstracted);
         }
     }

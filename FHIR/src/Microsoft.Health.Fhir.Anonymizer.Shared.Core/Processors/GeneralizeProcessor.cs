@@ -1,60 +1,61 @@
-﻿using System;
-using System.Collections.Generic;
 using EnsureThat;
-using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
-using Hl7.FhirPath;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
+using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
+using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Microsoft.Health.Fhir.Anonymizer.Core.Models;
 using Microsoft.Health.Fhir.Anonymizer.Core.Processors.Settings;
-using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
+using Microsoft.Health.Fhir.Anonymizer.Core.Utility;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Processors
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Processors;
+
+public partial class GeneralizeProcessor : IAnonymizerProcessor
 {
-    public partial class GeneralizeProcessor : IAnonymizerProcessor
-    {      
-        public ProcessResult Process(ElementNode node, ProcessContext context = null, Dictionary<string, object> settings = null)
+    public ProcessResult Process(ResourceJsonNode resource, IElement node, ProcessContext? context = null, Dictionary<string, object>? settings = null)
+    {
+        EnsureArg.IsNotNull(node);
+        EnsureArg.IsNotNull(context?.VisitedNodes);
+        EnsureArg.IsNotNull(settings);
+
+        var result = new ProcessResult();
+
+        var isPrimitive = node.Type?.Info.IsPrimitive == true;
+        if (!isPrimitive)
         {
-            EnsureArg.IsNotNull(node);
-            EnsureArg.IsNotNull(context?.VisitedNodes);
-            EnsureArg.IsNotNull(settings);
+            throw new AnonymizerRuleNotApplicableException(
+                $"Generalization is not applicable on the node with type {node.InstanceType}. Only FHIR primitive nodes (ref: https://www.hl7.org/fhir/datatypes.html#primitive) are applicable.");
+        }
 
-            var result = new ProcessResult();
-            if (!ModelInfo.IsPrimitive(node.InstanceType))
-            {
-                throw new AnonymizerRuleNotApplicableException(
-                    $"Generalization is not applicable on the node with type {node.InstanceType}. Only FHIR primitive nodes (ref: https://www.hl7.org/fhir/datatypes.html#primitive) are applicable.");
-            }
-
-            if (node.Value == null)
-            {
-                return result;
-            }
-
-            var generalizeSetting = GeneralizeSetting.CreateFromRuleSettings(settings);
-            foreach (var eachCase in generalizeSetting.Cases)
-            {
-                try
-                {
-                    if (node.Predicate(eachCase.Key))
-                    {
-                        node.Value = node.Scalar(eachCase.Value.ToString());
-                        result.AddProcessRecord(AnonymizationOperations.Generalize, node);
-                        return result;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    throw new AnonymizerProcessingException($"Generalize failed when processing {eachCase}.", ex);
-                }
-            }
-
-            if (generalizeSetting.OtherValues == GeneralizationOtherValuesOperation.Redact)
-            {
-                node.Value = null;
-            }
-
-            result.AddProcessRecord(AnonymizationOperations.Generalize, node);
+        if (node.Value is null)
+        {
             return result;
         }
+
+        var generalizeSetting = GeneralizeSetting.CreateFromRuleSettings(settings);
+        foreach (var eachCase in generalizeSetting.Cases)
+        {
+            try
+            {
+                if (node.Predicate(eachCase.Key))
+                {
+                    var newValue = node.Scalar(eachCase.Value.ToString()!);
+                    ElementMutationHelper.SetValue(node, newValue);
+                    result.AddProcessRecord(AnonymizationOperations.Generalize, node);
+                    return result;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new AnonymizerProcessingException($"Generalize failed when processing {eachCase}.", ex);
+            }
+        }
+
+        if (generalizeSetting.OtherValues == GeneralizationOtherValuesOperation.Redact)
+        {
+            ElementMutationHelper.ClearValue(node);
+        }
+
+        result.AddProcessRecord(AnonymizationOperations.Generalize, node);
+        return result;
     }
 }

@@ -1,23 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <TargetFrameworks>$(SupportedTargetFrameworks)</TargetFrameworks>
     <IsPackable>true</IsPackable>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <copyright>Copyright © Microsoft Corporation. All rights reserved.</copyright>
+    <Copyright>Copyright (c) Microsoft Corporation. All rights reserved.</Copyright>
+    <Description>FHIR R4 data anonymization - thin facade over Microsoft.Health.Fhir.Anonymizer.Core</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Ensure.That" Version="10.1.0" />
-    <PackageReference Include="Hl7.Fhir.R4" Version="5.12.0" />
-    <PackageReference Include="Hl7.Fhir.Base" Version="5.12.0" />
-    <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.6" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <ProjectReference Include="..\Microsoft.Health.Fhir.Anonymizer.Core\Microsoft.Health.Fhir.Anonymizer.Core.csproj" />
   </ItemGroup>
-
-
-  <Import Project="..\Microsoft.Health.Fhir.Anonymizer.Shared.Core\Microsoft.Health.Fhir.Anonymizer.Shared.Core.projitems" Label="Shared" />
 
 </Project>

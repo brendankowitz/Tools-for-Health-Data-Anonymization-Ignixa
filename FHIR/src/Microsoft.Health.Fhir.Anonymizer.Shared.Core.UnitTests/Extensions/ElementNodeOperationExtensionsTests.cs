@@ -1,7 +1,7 @@
-﻿using System.Linq;
-using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
-using Hl7.Fhir.Specification;
+using System.Linq;
+using System.Text.Json.Nodes;
+using Ignixa.Serialization.SourceNodes;
+using Ignixa.Specification.Generated;
 using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Xunit;
 
@@ -9,42 +9,33 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Extensions
 {
     public class ElementNodeOperationExtensionsTests
     {
-        private readonly PocoStructureDefinitionSummaryProvider _provider = new PocoStructureDefinitionSummaryProvider();
+        private readonly R4CoreSchemaProvider _schema = new();
 
         [Fact]
-        public void GivenAnElementNode_WhenRemoveEmptyNodes_NullChildrenShouldBeRemoved()
+        public void GivenAJsonObject_WhenRemoveEmptyNodes_NullChildrenShouldBeRemoved()
         {
-            var node = GetSampleNode();
-            Assert.Equal(2, node.Children().Count());
+            var json = """{"resourceType":"Patient","id":"root","name":[{"given":["child1"],"family":"child2"}]}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var mutableNode = resourceNode.MutableNode;
 
-            node.RemoveEmptyNodes();
-            Assert.Equal(2, node.Children().Count());
+            // Verify initial state
+            Assert.NotNull(mutableNode["name"]);
 
-            node.Children("child1").CastElementNodes().First().Value = null;
-            node.RemoveEmptyNodes();
-            Assert.Single(node.Children());
+            // Set given to null
+            var nameArr = mutableNode["name"] as JsonArray;
+            var nameObj = nameArr[0] as JsonObject;
+            nameObj["given"] = null;
+            ElementNodeOperationExtensions.RemoveEmptyNodes(mutableNode);
+            // family should still be there
+            nameObj = (mutableNode["name"] as JsonArray)?[0] as JsonObject;
+            Assert.NotNull(nameObj["family"]);
+            Assert.Null(nameObj["given"]);
 
-            node.Children("child2").CastElementNodes().First().Value = null;
-            node.RemoveEmptyNodes();
-            Assert.Empty(node.Children());
-
-            node = null;
-            node.RemoveEmptyNodes();
-            Assert.Null(node);
-        }
-
-        private ElementNode GetSampleNode()
-        {
-            var root = ElementNode.FromElement(new FhirString("root").ToTypedElement());
-            var child1 = ElementNode.FromElement(new FhirString("child1").ToTypedElement());
-            var child2 = ElementNode.FromElement(new FhirString("child2").ToTypedElement());
-            root.Name = "root";
-            child1.Name = "child1";
-            child2.Name = "child2";
-            root.Add(_provider, child1);
-            root.Add(_provider, child2);
-
-            return root;
+            // Now also set family to null
+            nameObj["family"] = null;
+            ElementNodeOperationExtensions.RemoveEmptyNodes(mutableNode);
+            // name array item should be removed (empty object), leading to empty array removal
+            Assert.Null(mutableNode["name"]);
         }
     }
 }

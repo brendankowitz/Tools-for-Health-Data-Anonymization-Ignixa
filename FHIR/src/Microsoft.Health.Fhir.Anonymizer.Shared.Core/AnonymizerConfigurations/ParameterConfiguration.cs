@@ -1,42 +1,40 @@
-﻿using Newtonsoft.Json.Linq;
-using System.Collections.Generic;
-using System.Runtime.Serialization;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations
+namespace Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
+
+public class ParameterConfiguration
 {
-    [DataContract]
-    public class ParameterConfiguration
-    {
-        [DataMember(Name = "dateShiftKey")]
-        public string DateShiftKey { get; set; }
+    [JsonPropertyName("dateShiftKey")]
+    public string DateShiftKey { get; set; } = string.Empty;
 
-        [DataMember(Name = "dateShiftScope")]
-        public DateShiftScope DateShiftScope { get; set; }
+    [JsonPropertyName("dateShiftScope")]
+    public DateShiftScope DateShiftScope { get; set; }
 
-        [DataMember(Name = "dateShiftFixedOffsetInDays")]
-        public int? DateShiftFixedOffsetInDays { get; set; }
+    [JsonPropertyName("dateShiftFixedOffsetInDays")]
+    public int? DateShiftFixedOffsetInDays { get; set; }
 
-        [DataMember(Name = "cryptoHashKey")]
-        public string CryptoHashKey { get; set; }
+    [JsonPropertyName("cryptoHashKey")]
+    public string CryptoHashKey { get; set; } = string.Empty;
 
-        [DataMember(Name = "encryptKey")]
-        public string EncryptKey { get; set; }
+    [JsonPropertyName("encryptKey")]
+    public string EncryptKey { get; set; } = string.Empty;
 
-        [DataMember(Name = "enablePartialAgesForRedact")]
-        public bool EnablePartialAgesForRedact { get; set; }
+    [JsonPropertyName("enablePartialAgesForRedact")]
+    public bool EnablePartialAgesForRedact { get; set; }
 
-        [DataMember(Name = "enablePartialDatesForRedact")]
-        public bool EnablePartialDatesForRedact { get; set; }
+    [JsonPropertyName("enablePartialDatesForRedact")]
+    public bool EnablePartialDatesForRedact { get; set; }
 
-        [DataMember(Name = "enablePartialZipCodesForRedact")]
-        public bool EnablePartialZipCodesForRedact { get; set; }
+    [JsonPropertyName("enablePartialZipCodesForRedact")]
+    public bool EnablePartialZipCodesForRedact { get; set; }
 
-        [DataMember(Name = "restrictedZipCodeTabulationAreas")]
-        public List<string> RestrictedZipCodeTabulationAreas { get; set; }
+    [JsonPropertyName("restrictedZipCodeTabulationAreas")]
+    public List<string>? RestrictedZipCodeTabulationAreas { get; set; }
 
-        [DataMember(Name = "customSettings")]
-        public JObject CustomSettings { get; set; }
+    [JsonPropertyName("customSettings")]
+    public JsonObject? CustomSettings { get; set; }
 
-        public string DateShiftKeyPrefix { get; set; }
-    }
+    [JsonIgnore]
+    public string DateShiftKeyPrefix { get; set; } = string.Empty;
 }

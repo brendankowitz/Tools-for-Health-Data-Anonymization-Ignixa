@@ -1,91 +1,78 @@
-﻿using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
-using Hl7.Fhir.Serialization;
-using Hl7.Fhir.Specification;
-using Hl7.Fhir.Utility;
-using Microsoft.Health.Fhir.Anonymizer.Core.Models;
-using System.Collections.Generic;
-using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Models
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Models;
+
+/// <summary>
+/// Represents an empty FHIR resource with only resourceType and meta.security containing REDACTED.
+/// </summary>
+public static class EmptyElement
 {
-    /// <summary>
-    /// Empty element format example:
-    /// {
-    ///     "resourceType": "Patient",
-    ///     "meta": {
-    ///            "security": [
-    ///                  {
-    ///            "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
-    ///            "code": "REDACTED",
-    ///            "display": "redacted"
-    ///        }
-    ///    ]
-    ///}
-    /// </summary>
-    public class EmptyElement: ITypedElement
+    public static ResourceJsonNode Create(string resourceType)
     {
-        public EmptyElement(string instanceType)
+        var json = new JsonObject
         {
-            InstanceType = instanceType;
+            ["resourceType"] = resourceType,
+            ["meta"] = new JsonObject
+            {
+                ["security"] = new JsonArray
+                {
+                    SecurityLabels.REDACT.ToJsonObject()
+                }
+            }
+        };
+
+        return ResourceJsonNode.Parse(json.ToJsonString());
+    }
+
+    public static string ToJson(string resourceType, bool pretty = false)
+    {
+        var json = new JsonObject
+        {
+            ["resourceType"] = resourceType,
+            ["meta"] = new JsonObject
+            {
+                ["security"] = new JsonArray
+                {
+                    SecurityLabels.REDACT.ToJsonObject()
+                }
+            }
+        };
+
+        var options = new JsonSerializerOptions { WriteIndented = pretty };
+        return json.ToJsonString(options);
+    }
+
+    public static bool IsEmptyElement(IElement element)
+    {
+        var children = element.Children();
+        return children.Count == 1 && element.Children("meta").Count == 1;
+    }
+
+    public static bool IsEmptyElement(string elementJson)
+    {
+        try
+        {
+            var node = JsonNode.Parse(elementJson);
+            if (node is not JsonObject obj) return false;
+            var children = obj.Where(p => p.Key != "resourceType").ToList();
+            return children.Count == 1 && obj.ContainsKey("meta");
         }
-
-        private static Meta _meta = new Meta() { Security = new List<Coding>() { SecurityLabels.REDACT } };
-
-        private static IStructureDefinitionSummaryProvider _provider = new PocoStructureDefinitionSummaryProvider();
-
-        private static FhirJsonParser _parser = new FhirJsonParser();
-
-        protected List<ITypedElement> ChildList = new List<ITypedElement>() { _meta.ToTypedElement("meta") };
-        
-        public string Name => "empty";
-
-        public string InstanceType { get; set; }
-
-        public object Value => null;
-
-        public string Location => Name;
-
-        public IElementDefinitionSummary Definition => ElementDefinitionSummary.ForRoot(_provider.Provide(InstanceType));
-
-        public IEnumerable<ITypedElement> Children(string name = null) => 
-            name == null ? ChildList : ChildList.Where(c => c.Name.MatchesPrefix(name));
-
-        public static bool IsEmptyElement(ITypedElement element)
+        catch
         {
-            if(element is EmptyElement)
-            {
-                return true;
-            }
-
-            return element.Children().Count() == 1 && element.Children("meta").Count() == 1;
-        }
-
-        public static bool IsEmptyElement(string elementJson)
-        {
-            try
-            {
-                var element = _parser.Parse(elementJson).ToTypedElement();
-                return IsEmptyElement(element);
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        public static bool IsEmptyElement(object element)
-        {
-            if (element is string)
-            {
-                return IsEmptyElement(element as string);
-            }
-            else if (element is ITypedElement)
-            {
-                return IsEmptyElement(element as ITypedElement);
-            }
-
             return false;
         }
+    }
+
+    public static bool IsEmpty(object? element)
+    {
+        return element switch
+        {
+            string s => IsEmptyElement(s),
+            IElement e => IsEmptyElement(e),
+            _ => false
+        };
     }
 }

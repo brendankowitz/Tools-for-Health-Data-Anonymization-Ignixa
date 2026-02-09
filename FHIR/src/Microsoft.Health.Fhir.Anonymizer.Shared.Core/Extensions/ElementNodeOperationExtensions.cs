@@ -1,52 +1,99 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+using System.Text.Json.Nodes;
 using EnsureThat;
-using Hl7.Fhir.ElementModel;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
 using Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
 using Microsoft.Health.Fhir.Anonymizer.Core.Processors;
 using Microsoft.Health.Fhir.Anonymizer.Core.Visitors;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Extensions
-{
-    public static class ElementNodeOperationExtensions
-    {
-        public static ElementNode Anonymize(this ElementNode node, AnonymizationFhirPathRule[] rules, Dictionary<string, IAnonymizerProcessor> processors)
-        {
-            AnonymizationVisitor visitor = new AnonymizationVisitor(rules, processors);
-            node.Accept(visitor);
-            node.RemoveEmptyNodes();
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 
-            return node;
+public static class ElementNodeOperationExtensions
+{
+    public static ResourceJsonNode Anonymize(
+        this ResourceJsonNode resource,
+        IElement rootElement,
+        AnonymizationFhirPathRule[] rules,
+        Dictionary<string, IAnonymizerProcessor> processors)
+    {
+        var visitor = new AnonymizationVisitor(rules, processors);
+        rootElement.Accept(resource, visitor);
+
+        RemoveEmptyNodes(resource.MutableNode);
+        resource.InvalidateCaches();
+
+        return resource;
+    }
+
+    /// <summary>
+    /// Removes empty nodes (null value, no children, not a resource) from the mutable JsonObject tree.
+    /// </summary>
+    public static void RemoveEmptyNodes(JsonObject node)
+    {
+        if (node is null)
+        {
+            return;
         }
 
-        public static void RemoveEmptyNodes(this ElementNode node)
+        var keysToRemove = new List<string>();
+
+        foreach (var (key, value) in node)
         {
-            if (node == null)
+            if (key == "resourceType")
             {
-                return;
+                continue;
             }
 
-            var children = node.Children().ToList();
-            foreach (var child in children)
+            if (value is JsonObject childObj)
             {
-                var elementNodeChild = (ElementNode)child;
-
-                // Remove empty nodes recursively
-                RemoveEmptyNodes(elementNodeChild);
-
-                if (IsEmptyNode(elementNodeChild))
+                RemoveEmptyNodes(childObj);
+                if (IsEmptyJsonNode(childObj))
                 {
-                    node.Remove(elementNodeChild);
+                    keysToRemove.Add(key);
                 }
             }
+            else if (value is JsonArray arr)
+            {
+                RemoveEmptyNodesFromArray(arr);
+                if (arr.Count == 0)
+                {
+                    keysToRemove.Add(key);
+                }
+            }
+            else if (value is null)
+            {
+                keysToRemove.Add(key);
+            }
         }
 
-        private static bool IsEmptyNode(ITypedElement node)
+        foreach (var key in keysToRemove)
         {
-            EnsureArg.IsNotNull(node);
-
-            // A node is considered empty when it has no children and its value is null
-            return !node.Children().Any() && node.Value == null && !node.IsFhirResource();
+            node.Remove(key);
         }
+    }
+
+    private static void RemoveEmptyNodesFromArray(JsonArray arr)
+    {
+        for (int i = arr.Count - 1; i >= 0; i--)
+        {
+            if (arr[i] is JsonObject childObj)
+            {
+                RemoveEmptyNodes(childObj);
+                if (IsEmptyJsonNode(childObj))
+                {
+                    arr.RemoveAt(i);
+                }
+            }
+            else if (arr[i] is null)
+            {
+                arr.RemoveAt(i);
+            }
+        }
+    }
+
+    private static bool IsEmptyJsonNode(JsonObject obj)
+    {
+        EnsureArg.IsNotNull(obj);
+        return obj.Count == 0;
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using CommandLine;
+using Ignixa.Abstractions;
 
 namespace Microsoft.Health.Fhir.Anonymizer.DataFactoryTool
 {
@@ -10,12 +11,15 @@ namespace Microsoft.Health.Fhir.Anonymizer.DataFactoryTool
         public bool Force { get; set; }
     }
 
-    class Program
+    partial class Program
     {
+        private static partial ISchema GetSchema();
+
         static async Task Main(string[] args)
         {
+            var schema = GetSchema();
             await Parser.Default.ParseArguments<Options>(args)
-               .MapResult(async option => await new DataFactoryCustomActivity().Run(option.Force).ConfigureAwait(false), _ => Task.FromResult(1)).ConfigureAwait(false);
+               .MapResult(async option => await new DataFactoryCustomActivity(schema).Run(option.Force).ConfigureAwait(false), _ => Task.FromResult(1)).ConfigureAwait(false);
         }
     }
 }

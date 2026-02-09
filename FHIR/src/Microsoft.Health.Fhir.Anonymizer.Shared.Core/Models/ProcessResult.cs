@@ -1,98 +1,52 @@
-﻿using System.Collections.Generic;
-using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
+using Ignixa.Abstractions;
 using Microsoft.Health.Fhir.Anonymizer.Core.Processors;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Models
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Models;
+
+public class ProcessResult
 {
-    public class ProcessResult
+    public bool IsRedacted => ProcessRecords.ContainsKey(AnonymizationOperations.Redact);
+
+    public bool IsAbstracted => ProcessRecords.ContainsKey(AnonymizationOperations.Abstract);
+
+    public bool IsCryptoHashed => ProcessRecords.ContainsKey(AnonymizationOperations.CryptoHash);
+
+    public bool IsEncrypted => ProcessRecords.ContainsKey(AnonymizationOperations.Encrypt);
+
+    public bool IsPerturbed => ProcessRecords.ContainsKey(AnonymizationOperations.Perturb);
+
+    public bool IsSubstituted => ProcessRecords.ContainsKey(AnonymizationOperations.Substitute);
+
+    public bool IsGeneralized => ProcessRecords.ContainsKey(AnonymizationOperations.Generalize);
+
+    public Dictionary<string, HashSet<IElement>> ProcessRecords { get; } = [];
+
+    public void AddProcessRecord(string operationName, IElement node)
     {
-        public bool IsRedacted
+        if (!ProcessRecords.TryGetValue(operationName, out var set))
         {
-            get
-            {
-                return ProcessRecords.ContainsKey(AnonymizationOperations.Redact);
-            }
+            set = [];
+            ProcessRecords[operationName] = set;
+        }
+        set.Add(node);
+    }
+
+    public void Update(ProcessResult? result)
+    {
+        if (result is null)
+        {
+            return;
         }
 
-        public bool IsAbstracted
+        foreach (var (key, value) in result.ProcessRecords)
         {
-            get
+            if (!ProcessRecords.TryGetValue(key, out var existing))
             {
-                return ProcessRecords.ContainsKey(AnonymizationOperations.Abstract);
-            }
-        }
-
-        public bool IsCryptoHashed
-        {
-            get
-            {
-                return ProcessRecords.ContainsKey(AnonymizationOperations.CryptoHash);
-            }
-        }
-
-        public bool IsEncrypted
-        {
-            get
-            {
-                return ProcessRecords.ContainsKey(AnonymizationOperations.Encrypt);
-            }
-        }
-
-        public bool IsPerturbed 
-        { 
-            get 
-            {
-                return ProcessRecords.ContainsKey(AnonymizationOperations.Perturb);
-            }
-        }
-        public bool IsSubstituted
-        {
-            get
-            {
-                return ProcessRecords.ContainsKey(AnonymizationOperations.Substitute);
-            }
-        }
-
-        public bool IsGeneralized
-        {
-            get
-            {
-                return ProcessRecords.ContainsKey(AnonymizationOperations.Generalize);
-            }
-        }
-
-        public Dictionary<string, HashSet<ITypedElement>> ProcessRecords { get; } = new Dictionary<string, HashSet<ITypedElement>>();
-
-        public void AddProcessRecord(string operationName, ITypedElement node)
-        {
-            if (ProcessRecords.ContainsKey(operationName))
-            {
-                ProcessRecords[operationName].Add(node);
+                ProcessRecords[key] = value;
             }
             else
             {
-                ProcessRecords[operationName] = new HashSet<ITypedElement>() { node };
-            }
-        }
-
-        public void Update(ProcessResult result)
-        {
-            if (result == null)
-            {
-                return;
-            }
-
-            foreach (var pair in result.ProcessRecords)
-            {
-                if (!ProcessRecords.ContainsKey(pair.Key))
-                {
-                    ProcessRecords[pair.Key] = pair.Value;
-                }
-                else
-                {
-                    ProcessRecords[pair.Key].UnionWith(pair.Value);
-                }
+                existing.UnionWith(value);
             }
         }
     }

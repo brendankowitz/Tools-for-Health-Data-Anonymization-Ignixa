@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using Ignixa.Specification.Generated;
 using Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
 using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
 using Microsoft.Health.Fhir.Anonymizer.Core.Processors;
@@ -8,15 +9,12 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
 {
     public class AnonymizerEngineTests
     {
-        public AnonymizerEngineTests()
-        {
-            AnonymizerEngine.InitializeFhirPathExtensionSymbols();
-        }
+        private readonly R4CoreSchemaProvider _schema = new();
 
         [Fact]
         public void GivenIsPrettyOutputSetTrue_WhenAnonymizeJson_PrettyJsonOutputShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("TestConfigurations", "configuration-test-sample.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("TestConfigurations", "configuration-test-sample.json"), _schema);
             var settings = new AnonymizerSettings()
             {
                 IsPrettyOutput = true
@@ -28,7 +26,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
         [Fact]
         public void GivenIsPrettyOutputSetFalse_WhenAnonymizeJson_OneLineJsonOutputShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("TestConfigurations", "configuration-test-sample.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("TestConfigurations", "configuration-test-sample.json"), _schema);
 
             var result = engine.AnonymizeJson(TestPatientSample);
             Assert.Equal(OneLineOutputTarget, result);
@@ -39,7 +37,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
         {
             var factory = new CustomProcessorFactory();
             factory.RegisterProcessors(typeof(MaskProcessor));
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("TestConfigurations", "configuration-custom-Processor.json"), factory);
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("TestConfigurations", "configuration-custom-Processor.json"), _schema, factory);
 
             var result = engine.AnonymizeJson(TestPatientSample);
             Assert.Equal(CustomTarget, result);
@@ -48,7 +46,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
         [Fact]
         public void GivenAnonymizerEngine_IfConfigurationHasUnsupportedMethod_WhenAnonymize_ExceptionWillBeThrown()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("TestConfigurations", "configuration-unsupported-method.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("TestConfigurations", "configuration-unsupported-method.json"), _schema);
 
             Assert.Throws<AnonymizerConfigurationException>(() => engine.AnonymizeJson(TestPatientSample));
         }

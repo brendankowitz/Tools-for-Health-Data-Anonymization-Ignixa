@@ -1,61 +1,56 @@
-﻿// -------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See LICENSE in the repo root for license information.
 // -------------------------------------------------------------------------------------------------
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Text.Json.Nodes;
 using EnsureThat;
 using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
-using Newtonsoft.Json.Linq;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Processors
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Processors;
+
+public class CustomProcessorFactory : IAnonymizerProcessorFactory
 {
-    public class CustomProcessorFactory :IAnonymizerProcessorFactory
+    private readonly Dictionary<string, Type> _customProcessors = new(StringComparer.OrdinalIgnoreCase);
+
+    public IAnonymizerProcessor CreateProcessor(string method, JsonObject? settingObject = null)
     {
-        private readonly Dictionary<string, Type> _customProcessors = new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase) { };
+        EnsureArg.IsNotNullOrEmpty(method, nameof(method));
 
-        public IAnonymizerProcessor CreateProcessor(string method, JObject settingObject = null)
+        if (_customProcessors.TryGetValue(method, out var processorType))
         {
-            EnsureArg.IsNotNullOrEmpty(method, nameof(method));
+            return (IAnonymizerProcessor)Activator.CreateInstance(
+                processorType,
+                [settingObject])!;
+        }
 
-            if (_customProcessors.ContainsKey(method))
+        return null!;
+    }
+
+    public void RegisterProcessors(params Type[] processors)
+    {
+        if (processors is not null)
+        {
+            RegisterProcessors(processors.AsEnumerable());
+        }
+    }
+
+    public void RegisterProcessors(IEnumerable<Type> processors)
+    {
+        foreach (var processor in processors)
+        {
+            var method = GetMethodName(processor.Name);
+            if (Constants.BuiltInMethods.Contains(method))
             {
-                return (IAnonymizerProcessor)Activator.CreateInstance(
-                   _customProcessors[method],
-                   new object[] { settingObject });
+                throw new AddCustomProcessorException($"Anonymization method {method} is a built-in method. Please add custom processor with unique method name.");
             }
 
-            return null;
+            _customProcessors.Add(method, processor);
         }
+    }
 
-
-        public void RegisterProcessors(params Type[] processors)
-        {
-            if (processors != null)
-            {
-                RegisterProcessors(processors.AsEnumerable());
-            }
-        }
-
-        public void RegisterProcessors(IEnumerable<Type> processors)
-        {
-            foreach (Type processor in processors)
-            {
-                var method = GetMethodName(processor.Name);
-                if (Constants.BuiltInMethods.Contains(method))
-                {
-                    throw new AddCustomProcessorException( $"Anonymization method {method} is a built-in method. Please add custom processor with unique method name.");
-                }
-
-                _customProcessors.Add(method, processor);
-            }
-        }
-
-        private string GetMethodName(string processor)
-        {
-            return processor.Replace("Processor", string.Empty);
-        }
+    private static string GetMethodName(string processor)
+    {
+        return processor.Replace("Processor", string.Empty);
     }
 }

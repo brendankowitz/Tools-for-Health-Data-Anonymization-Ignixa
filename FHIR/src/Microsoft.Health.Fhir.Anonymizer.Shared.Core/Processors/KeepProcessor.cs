@@ -1,14 +1,13 @@
-﻿using System.Collections.Generic;
-using Hl7.Fhir.ElementModel;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
 using Microsoft.Health.Fhir.Anonymizer.Core.Models;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Processors
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Processors;
+
+public class KeepProcessor : IAnonymizerProcessor
 {
-    public class KeepProcessor: IAnonymizerProcessor
+    public ProcessResult Process(ResourceJsonNode resource, IElement node, ProcessContext? context = null, Dictionary<string, object>? settings = null)
     {
-        public ProcessResult Process(ElementNode node, ProcessContext context = null, Dictionary<string, object> settings = null)
-        {
-            return new ProcessResult();
-        }
+        return new ProcessResult();
     }
 }

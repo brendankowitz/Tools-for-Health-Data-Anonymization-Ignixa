@@ -1,20 +1,13 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
-using Hl7.FhirPath;
 using Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
 using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
-using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Xunit;
 
 namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.AnonymizerConfigurations
 {
     public class AnonymizerConfigurationManagerTests
     {
-        public AnonymizerConfigurationManagerTests()
-        {
-            FhirPathCompiler.DefaultSymbolTable.AddExtensionSymbols();
-        }
-
         public static IEnumerable<object[]> GetInvalidConfigs()
         {
             yield return new object[] { "./TestConfigurations/configuration-miss-rules.json" };

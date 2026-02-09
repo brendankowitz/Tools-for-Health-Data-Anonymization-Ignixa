@@ -1,8 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
-using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
-using Hl7.Fhir.Serialization;
+using Ignixa.Serialization.SourceNodes;
+using Ignixa.Specification.Generated;
 using Microsoft.Health.Fhir.Anonymizer.Core.Models;
 using Xunit;
 
@@ -10,7 +9,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
 {
     public class EmptyElementTest
     {
-        private static FhirJsonParser _parser = new FhirJsonParser();
+        private readonly R4CoreSchemaProvider _schema = new();
 
         public static IEnumerable<object[]> EmptyElementFile()
         {
@@ -38,9 +37,10 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
         public void GivenEmptyElement_WhenCheckIFEmptyElement_ResultShouldBeTrue(string file)
         {
             var json = File.ReadAllText(Path.Join("TestResources", file));
-            var element = _parser.Parse<Resource>(json).ToTypedElement();
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
             Assert.True(EmptyElement.IsEmptyElement(element));
-            Assert.True(EmptyElement.IsEmptyElement((object)element));
+            Assert.True(EmptyElement.IsEmpty(element));
         }
 
         [Theory]
@@ -49,7 +49,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
         {
             var json = File.ReadAllText(Path.Join("TestResources", file));
             Assert.True(EmptyElement.IsEmptyElement(json));
-            Assert.True(EmptyElement.IsEmptyElement((object)json));
+            Assert.True(EmptyElement.IsEmpty(json));
         }
 
         [Theory]
@@ -58,7 +58,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
         {
             var json = File.ReadAllText(Path.Join("TestResources", file));
             Assert.False(EmptyElement.IsEmptyElement(json));
-            Assert.False(EmptyElement.IsEmptyElement((object)json));
+            Assert.False(EmptyElement.IsEmpty(json));
         }
 
         [Theory]
@@ -66,9 +66,10 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
         public void GivenNonEmptyElement_WhenCheckIFEmptyElement_ResultShouldBeFalse(string file)
         {
             var json = File.ReadAllText(Path.Join("TestResources", file));
-            var element = _parser.Parse<Resource>(json).ToTypedElement();
-            Assert.False(EmptyElement.IsEmptyElement(json));
-            Assert.False(EmptyElement.IsEmptyElement((object)json));
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
+            Assert.False(EmptyElement.IsEmptyElement(element));
+            Assert.False(EmptyElement.IsEmpty(element));
         }
 
         [Theory]
@@ -76,7 +77,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
         public void GivenNonEmptyElemetContent_WhenCheckIFEmptyElement_ResultShouldBeFalse(string content)
         {
             Assert.False(EmptyElement.IsEmptyElement(content));
-            Assert.False(EmptyElement.IsEmptyElement((object)content));
+            Assert.False(EmptyElement.IsEmpty(content));
         }
     }
 }

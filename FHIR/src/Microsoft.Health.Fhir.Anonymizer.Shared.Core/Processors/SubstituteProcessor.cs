@@ -1,170 +1,159 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using EnsureThat;
-using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
-using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
-using Hl7.Fhir.Serialization;
-using Hl7.Fhir.Specification;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
 using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
+using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Microsoft.Health.Fhir.Anonymizer.Core.Models;
 using Microsoft.Health.Fhir.Anonymizer.Core.Processors.Settings;
+using Microsoft.Health.Fhir.Anonymizer.Core.Utility;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Processors
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Processors;
+
+public class SubstituteProcessor : IAnonymizerProcessor
 {
-    public class SubstituteProcessor : IAnonymizerProcessor
+    public ProcessResult Process(ResourceJsonNode resource, IElement node, ProcessContext? context = null, Dictionary<string, object>? settings = null)
     {
-        private readonly FhirJsonParser _parser = new FhirJsonParser();
-        private static readonly PocoStructureDefinitionSummaryProvider s_provider = new PocoStructureDefinitionSummaryProvider();
+        EnsureArg.IsNotNull(node);
+        EnsureArg.IsNotNull(context?.VisitedNodes);
+        EnsureArg.IsNotNull(settings);
 
-        public ProcessResult Process(ElementNode node, ProcessContext context = null, Dictionary<string, object> settings = null)
+        var substituteSetting = SubstituteSetting.CreateFromRuleSettings(settings);
+
+        if (node.Type?.Info.IsPrimitive == true)
         {
-            EnsureArg.IsNotNull(node);
-            EnsureArg.IsNotNull(context?.VisitedNodes);
-            EnsureArg.IsNotNull(settings);
+            return SubstitutePrimitive(resource, node, substituteSetting, context);
+        }
 
-            var substituteSetting = SubstituteSetting.CreateFromRuleSettings(settings);
-            ElementNode replacementNode;
-            // Get replacementNode for substitution  
-            if (ModelInfo.IsPrimitive(node.InstanceType))
+        return SubstituteComplex(resource, node, substituteSetting, context);
+    }
+
+    private static ProcessResult SubstitutePrimitive(ResourceJsonNode resource, IElement node, SubstituteSetting substituteSetting, ProcessContext context)
+    {
+        var processResult = new ProcessResult();
+
+        if (context.VisitedNodes.Contains(node))
+        {
+            return processResult;
+        }
+
+        if (substituteSetting.ReplaceWith is null)
+        {
+            ElementMutationHelper.ClearValue(node);
+        }
+        else
+        {
+            ElementMutationHelper.SetValue(node, substituteSetting.ReplaceWith);
+        }
+
+        processResult.AddProcessRecord(AnonymizationOperations.Substitute, node);
+        return processResult;
+    }
+
+    private static ProcessResult SubstituteComplex(ResourceJsonNode resource, IElement node, SubstituteSetting substituteSetting, ProcessContext context)
+    {
+        var processResult = new ProcessResult();
+
+        if (context.VisitedNodes.Contains(node))
+        {
+            return processResult;
+        }
+
+        var replaceWith = substituteSetting.ReplaceWith ?? "{}";
+        JsonNode? replacementJson;
+        try
+        {
+            replacementJson = JsonNode.Parse(replaceWith);
+        }
+        catch (JsonException)
+        {
+            throw new AnonymizerProcessingException($"Invalid replacement JSON at path {node.GetFhirPath()}.");
+        }
+
+        if (replacementJson is not JsonObject replacementObj)
+        {
+            throw new AnonymizerProcessingException($"Replacement value must be a JSON object for complex types at path {node.GetFhirPath()}.");
+        }
+
+        var nodeJson = node.Meta<JsonNode>();
+        if (nodeJson?.Parent is not JsonObject parentObj)
+        {
+            return processResult;
+        }
+
+        // Build set of keep nodes: nodes that were previously visited (modified by earlier rules)
+        var keepNodeNames = new HashSet<string>();
+        CollectKeepNodeNames(node, context.VisitedNodes, keepNodeNames);
+
+        // Get the current node's JsonObject
+        JsonObject? currentObj = nodeJson as JsonObject;
+        if (currentObj is null)
+        {
+            return processResult;
+        }
+
+        // Replace children that exist in replacement
+        var replacementChildNames = new HashSet<string>();
+        foreach (var (key, value) in replacementObj)
+        {
+            replacementChildNames.Add(key);
+            currentObj[key] = value?.DeepClone();
+        }
+
+        // Remove children not in replacement, unless they need to be kept
+        var keysToRemove = new List<string>();
+        foreach (var (key, _) in currentObj)
+        {
+            if (replacementChildNames.Contains(key))
             {
-                // Handle replaceWith value of string
-                replacementNode = GetPrimitiveNode(substituteSetting.ReplaceWith);
+                continue;
+            }
+
+            if (keepNodeNames.Contains(key))
+            {
+                // Keep the node but clear its value
+                if (currentObj[key] is JsonValue)
+                {
+                    currentObj[key] = null;
+                }
             }
             else
             {
-                // Handle replaceWith value of json object
-                var replacementNodeType = ModelInfo.GetTypeForFhirType(node.InstanceType);
-                if (replacementNodeType == null)
-                {
-                    // Shall never throws here
-                    throw new AnonymizerProcessingException($"Node type is invalid at path {node.GetFhirPath()}.");
-                }
-                // Convert null object to empty object
-                var replaceWith = substituteSetting.ReplaceWith ?? "{}";
-                var replaceElement = _parser.Parse(replaceWith, replacementNodeType).ToTypedElement();
-                replacementNode = ElementNode.FromElement(replaceElement);
+                keysToRemove.Add(key);
             }
-
-            var keepNodes = new HashSet<ElementNode>();
-            // Retrieve all nodes that have been processed before to keep 
-            _ = GenerateKeepNodeSetForSubstitution(node, context.VisitedNodes, keepNodes);
-            var processResult = SubstituteNode(node, replacementNode, context.VisitedNodes, keepNodes);
-            context.VisitedNodes.UnionWith(node.Descendants().CastElementNodes());
-
-            return processResult;
         }
 
-        private static ProcessResult SubstituteNode(ElementNode node, ITypedElement replacementNode, HashSet<ElementNode> visitedNodes, HashSet<ElementNode> keepNodes)
+        foreach (var key in keysToRemove)
         {
-            var processResult = new ProcessResult();
-            if (node == null || replacementNode == null || visitedNodes.Contains(node))
-            {
-                return processResult;
-            }
-
-            // children names to replace, multiple to multiple replacement
-            var replaceChildrenNames = replacementNode.Children().Select(element => element.Name).ToHashSet();
-            foreach (var name in replaceChildrenNames)
-            {
-                var children = node.Children(name).CastElementNodes().ToList();
-                var targetChildren = replacementNode.Children(name).ToList();
-
-                int i = 0;
-                foreach (var child in children)
-                {
-                    if (visitedNodes.Contains(child))
-                    {
-                        // Skip replacement if child already processed before.
-                        i++;
-                        continue;
-                    }
-
-                    if (i < targetChildren.Count)
-                    {
-                        // We still have target nodes, do replacement
-                        SubstituteNode(child, targetChildren[i++], visitedNodes, keepNodes);
-                    }
-                    else if (keepNodes.Contains(child))
-                    {
-                        // Substitute with an empty node when no target node available but we need to keep this node
-                        SubstituteNode(child, GetDummyNode(), visitedNodes, keepNodes);
-                    }
-                    else
-                    {
-                        // Remove source node when no target node available and we don't need to keep the source node
-                        node.Remove(child);
-                    }
-                }
-
-                while (i < targetChildren.Count)
-                {
-                    // Add extra target nodes, create a new copy before adding
-                    node.Add(s_provider, ElementNode.FromElement(targetChildren[i++]));
-                }
-            }
-
-            // children nodes not presented in replacement value, we need either remove or keep a dummy copy
-            var nonReplacementChildren = node.Children()
-                .Where(element => !replaceChildrenNames.Contains(element.Name))
-                .CastElementNodes().ToList();
-            foreach (var child in nonReplacementChildren)
-            {
-                if (visitedNodes.Contains(child))
-                {
-                    continue;
-                }
-
-                if (keepNodes.Contains(child))
-                {
-                    SubstituteNode(child, GetDummyNode(), visitedNodes, keepNodes);
-                }
-                else
-                {
-                    node.Remove(child);
-                }
-            }
-
-            node.Value = replacementNode.Value;
-            processResult.AddProcessRecord(AnonymizationOperations.Substitute, node);
-            return processResult;
+            currentObj.Remove(key);
         }
 
-        // To keep consistent anonymization changes made by preceding rules, we should figure out whether a node can be removed during substitution
-        private static bool GenerateKeepNodeSetForSubstitution(ElementNode node, HashSet<ElementNode> visitedNodes, HashSet<ElementNode> keepNodes)
+        resource.InvalidateCaches();
+        context.VisitedNodes.UnionWith(node.Descendants());
+
+        processResult.AddProcessRecord(AnonymizationOperations.Substitute, node);
+        return processResult;
+    }
+
+    private static bool CollectKeepNodeNames(IElement node, HashSet<IElement> visitedNodes, HashSet<string> keepNames)
+    {
+        var shouldKeep = false;
+
+        foreach (var child in node.Children())
         {
-            var shouldKeep = false;
-            // If a child (no matter how deep) has been modified, this node should be kept
-            foreach (var child in node.Children())
+            if (CollectKeepNodeNames(child, visitedNodes, keepNames))
             {
-                shouldKeep |= GenerateKeepNodeSetForSubstitution((ElementNode)child, visitedNodes, keepNodes);
+                shouldKeep = true;
+                keepNames.Add(child.Name);
             }
-
-            // If this node its self has been modified, it should be kept
-            if (shouldKeep || visitedNodes.Contains(node))
-            {
-                keepNodes.Add(node);
-                return true;
-            }
-
-            return false;
         }
 
-        private static ElementNode GetPrimitiveNode(string value)
+        if (shouldKeep || visitedNodes.Contains(node))
         {
-            var node = ElementNode.FromElement(ElementNode.ForPrimitive(value ?? string.Empty));
-            if (value == null)
-            {
-                // Set empty node value to null to ensure a correct serialization result
-                node.Value = null;
-            }
-            return node;
+            return true;
         }
 
-        private static ElementNode GetDummyNode()
-        {
-            var dummy = GetPrimitiveNode(null);
-            return dummy;
-        }
+        return false;
     }
 }

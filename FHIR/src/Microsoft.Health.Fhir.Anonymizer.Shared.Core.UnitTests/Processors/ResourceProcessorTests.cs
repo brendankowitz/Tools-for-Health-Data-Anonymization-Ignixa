@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
-using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
+using System.Text.Json.Nodes;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
+using Ignixa.Specification.Generated;
 using Microsoft.Health.Fhir.Anonymizer.Core.Models;
 using Microsoft.Health.Fhir.Anonymizer.Core.Processors;
 using Xunit;
@@ -11,6 +13,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Processors
     public class ResourceProcessorTests
     {
         private readonly ResourceProcessor _resourceProcessor;
+        private readonly R4CoreSchemaProvider _schema = new();
 
         public ResourceProcessorTests()
         {
@@ -20,172 +23,147 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Processors
         [Fact]
         public void GivenAResourceWithoutSecurityLabels_WhenTryAddSecurityLabels_SecurityLabelsShouldBeAdded()
         {
-            var resource = new Patient();
+            var json = """{"resourceType":"Patient"}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
             var result = new ProcessResult();
-            result.AddProcessRecord(AnonymizationOperations.Redact, ElementNode.ForPrimitive(1));
+            result.AddProcessRecord(AnonymizationOperations.Redact, element);
 
-            var resourceNode = ElementNode.FromElement(resource.ToTypedElement());
-            _resourceProcessor.AddSecurityTag(resourceNode, result);
-            Assert.Single(resourceNode.Children("meta"));
+            _resourceProcessor.AddSecurityTag(resourceNode, element, result);
+            resourceNode.InvalidateCaches();
 
-            resource = resourceNode.ToPoco<Patient>();
-
-            Assert.Single(resource.Meta.Security);
-            Assert.Equal(SecurityLabels.REDACT.Code, resource.Meta.Security.First().Code);
+            var metaNode = resourceNode.MutableNode["meta"] as JsonObject;
+            Assert.NotNull(metaNode);
+            var securityArr = metaNode["security"] as JsonArray;
+            Assert.NotNull(securityArr);
+            Assert.Single(securityArr);
+            Assert.Equal(SecurityLabels.REDACT.Code, (securityArr[0] as JsonObject)?["code"]?.GetValue<string>());
         }
 
         [Fact]
         public void GivenAResourceWithDifferentSecurityLabels_WhenTryAddSecurityLabels_SecurityLabelsShouldBeAddedWithoutRemovingOriginalOnes()
         {
-            var resource = new Patient
-            {
-                Meta = new Meta
-                {
-                    Security = new List<Coding>
-                    {
-                        new Coding { Code = "MASKED" }
-                    }
-                }
-            };
+            var json = """{"resourceType":"Patient","meta":{"security":[{"code":"MASKED"}]}}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
             var result = new ProcessResult();
-            result.AddProcessRecord(AnonymizationOperations.Redact, ElementNode.ForPrimitive(1));
+            result.AddProcessRecord(AnonymizationOperations.Redact, element);
 
-            var resourceNode = ElementNode.FromElement(resource.ToTypedElement());
-            _resourceProcessor.AddSecurityTag(resourceNode, result);
-            Assert.Single(resourceNode.Children("meta"));
+            _resourceProcessor.AddSecurityTag(resourceNode, element, result);
+            resourceNode.InvalidateCaches();
 
-            resource = resourceNode.ToPoco<Patient>();
-
-            Assert.Equal(2, resource.Meta.Security.Count);
-            Assert.Equal("MASKED", resource.Meta.Security[0].Code);
-            Assert.Equal(SecurityLabels.REDACT.Code, resource.Meta.Security[1].Code);
+            var metaNode = resourceNode.MutableNode["meta"] as JsonObject;
+            var securityArr = metaNode["security"] as JsonArray;
+            Assert.Equal(2, securityArr.Count);
+            Assert.Equal("MASKED", (securityArr[0] as JsonObject)?["code"]?.GetValue<string>());
+            Assert.Equal(SecurityLabels.REDACT.Code, (securityArr[1] as JsonObject)?["code"]?.GetValue<string>());
         }
 
         [Fact]
         public void GivenAResourceWithVersionId_WhenTryAddSecurityLabels_VersionIdShouldBeKept()
         {
-            var resource = new Patient
-            {
-                Meta = new Meta
-                {
-                    VersionId = "Test"
-                }
-            };
+            var json = """{"resourceType":"Patient","meta":{"versionId":"Test"}}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
             var result = new ProcessResult();
+            result.AddProcessRecord(AnonymizationOperations.Redact, element);
 
-            result.AddProcessRecord(AnonymizationOperations.Redact, ElementNode.ForPrimitive(1));
+            _resourceProcessor.AddSecurityTag(resourceNode, element, result);
+            resourceNode.InvalidateCaches();
 
-            var resourceNode = ElementNode.FromElement(resource.ToTypedElement());
-            _resourceProcessor.AddSecurityTag(resourceNode, result);
-            resource = resourceNode.ToPoco<Patient>();
-
-            Assert.Equal("Test", resource.Meta.VersionId);
+            var metaNode = resourceNode.MutableNode["meta"] as JsonObject;
+            Assert.Equal("Test", metaNode["versionId"]?.GetValue<string>());
         }
 
         [Fact]
         public void GivenAResourceWithSameSecurityLabels_WhenTryAddSecurityLabels_SecurityLabelsShouldNotBeAddedAgain()
         {
-            var resource = new Patient
-            {
-                Meta = new Meta
-                {
-                    Security = new List<Coding>
-                    {
-                        new Coding { Code = "REDACTED" }
-                    }
-                }
-            };
+            var json = """{"resourceType":"Patient","meta":{"security":[{"code":"REDACTED"}]}}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
             var result = new ProcessResult();
-            result.AddProcessRecord(AnonymizationOperations.Redact, ElementNode.ForPrimitive(1));
+            result.AddProcessRecord(AnonymizationOperations.Redact, element);
 
-            var resourceNode = ElementNode.FromElement(resource.ToTypedElement());
-            _resourceProcessor.AddSecurityTag(resourceNode, result);
-            resource = resourceNode.ToPoco<Patient>();
+            _resourceProcessor.AddSecurityTag(resourceNode, element, result);
+            resourceNode.InvalidateCaches();
 
-            Assert.Single(resource.Meta.Security);
-            Assert.Equal(SecurityLabels.REDACT.Code, resource.Meta.Security.First().Code);
+            var metaNode = resourceNode.MutableNode["meta"] as JsonObject;
+            var securityArr = metaNode["security"] as JsonArray;
+            Assert.Single(securityArr);
+            Assert.Equal(SecurityLabels.REDACT.Code, (securityArr[0] as JsonObject)?["code"]?.GetValue<string>());
         }
 
         [Fact]
         public void GivenAResourceWithNoSecurityLabels_WhenTryAddMultipleSecurityLabels_SecurityLabelsShouldBeAddedAgain()
         {
-            var resource = new Patient();
+            var json = """{"resourceType":"Patient"}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
             var result = new ProcessResult();
 
-            result.AddProcessRecord(AnonymizationOperations.Redact, ElementNode.ForPrimitive(1));
-            result.AddProcessRecord(AnonymizationOperations.Abstract, ElementNode.ForPrimitive(1));
-            result.AddProcessRecord(AnonymizationOperations.Perturb, ElementNode.ForPrimitive(1));
+            result.AddProcessRecord(AnonymizationOperations.Redact, element);
+            result.AddProcessRecord(AnonymizationOperations.Abstract, element);
+            result.AddProcessRecord(AnonymizationOperations.Perturb, element);
 
-            var resourceNode = ElementNode.FromElement(resource.ToTypedElement());
-            _resourceProcessor.AddSecurityTag(resourceNode, result);
-            resource = resourceNode.ToPoco<Patient>();
+            _resourceProcessor.AddSecurityTag(resourceNode, element, result);
+            resourceNode.InvalidateCaches();
 
-            Assert.Equal(3, resource.Meta.Security.Count);
-            Assert.Contains(SecurityLabels.REDACT.Code, resource.Meta.Security.Select(s => s.Code));
-            Assert.Contains(SecurityLabels.ABSTRED.Code, resource.Meta.Security.Select(s => s.Code));
-            Assert.Contains(SecurityLabels.PERTURBED.Code, resource.Meta.Security.Select(s => s.Code));
+            var metaNode = resourceNode.MutableNode["meta"] as JsonObject;
+            var securityArr = metaNode["security"] as JsonArray;
+            Assert.Equal(3, securityArr.Count);
+
+            var codes = securityArr.Select(s => (s as JsonObject)?["code"]?.GetValue<string>()).ToList();
+            Assert.Contains(SecurityLabels.REDACT.Code, codes);
+            Assert.Contains(SecurityLabels.ABSTRED.Code, codes);
+            Assert.Contains(SecurityLabels.PERTURBED.Code, codes);
         }
 
         [Fact]
         public void GivenAResourceWithSecurityLabels_WhenTryAddMultipleSecurityLabels_SecurityLabelsShouldBeAddedAgain()
         {
-            var resource = new Patient
-            {
-                Meta = new Meta
-                {
-                    Security = new List<Coding>
-                    {
-                        new Coding { Code = "REDACTED" },
-                        new Coding { Code = "ADDITION" }
-                    }
-                }
-            };
+            var json = """{"resourceType":"Patient","meta":{"security":[{"code":"REDACTED"},{"code":"ADDITION"}]}}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
             var result = new ProcessResult();
 
-            result.AddProcessRecord(AnonymizationOperations.Redact, ElementNode.ForPrimitive(1));
-            result.AddProcessRecord(AnonymizationOperations.Abstract, ElementNode.ForPrimitive(1));
-            result.AddProcessRecord(AnonymizationOperations.Perturb, ElementNode.ForPrimitive(1));
+            result.AddProcessRecord(AnonymizationOperations.Redact, element);
+            result.AddProcessRecord(AnonymizationOperations.Abstract, element);
+            result.AddProcessRecord(AnonymizationOperations.Perturb, element);
 
-            var resourceNode = ElementNode.FromElement(resource.ToTypedElement());
-            _resourceProcessor.AddSecurityTag(resourceNode, result);
-            resource = resourceNode.ToPoco<Patient>();
+            _resourceProcessor.AddSecurityTag(resourceNode, element, result);
+            resourceNode.InvalidateCaches();
 
-            Assert.Equal(4, resource.Meta.Security.Count);
-            Assert.Contains(SecurityLabels.REDACT.Code, resource.Meta.Security.Select(s => s.Code));
-            Assert.Contains(SecurityLabels.ABSTRED.Code, resource.Meta.Security.Select(s => s.Code));
-            Assert.Contains(SecurityLabels.PERTURBED.Code, resource.Meta.Security.Select(s => s.Code));
+            var metaNode = resourceNode.MutableNode["meta"] as JsonObject;
+            var securityArr = metaNode["security"] as JsonArray;
+            Assert.Equal(4, securityArr.Count);
+
+            var codes = securityArr.Select(s => (s as JsonObject)?["code"]?.GetValue<string>()).ToList();
+            Assert.Contains(SecurityLabels.REDACT.Code, codes);
+            Assert.Contains(SecurityLabels.ABSTRED.Code, codes);
+            Assert.Contains(SecurityLabels.PERTURBED.Code, codes);
         }
 
         [Fact]
         public void GivenAResource_WhenTryToAddSecuritytagWithNoResult_MetaShouldNotBeChange()
         {
-            var resource = new Patient
-            {
-                Meta = new Meta
-                {
-                    Security = new List<Coding>
-                    {
-                        new Coding { Code = "REDACTED" },
-                        new Coding { Code = "ADDITION" }
-                    }
-                }
-            };
+            var json = """{"resourceType":"Patient","meta":{"security":[{"code":"REDACTED"},{"code":"ADDITION"}]}}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
             var result = new ProcessResult();
 
-            var resourceNode = ElementNode.FromElement(resource.ToTypedElement());
-            _resourceProcessor.AddSecurityTag(resourceNode, result);
-            resource = resourceNode.ToPoco<Patient>();
+            _resourceProcessor.AddSecurityTag(resourceNode, element, result);
+            resourceNode.InvalidateCaches();
 
-            Assert.Equal(2, resource.Meta.Security.Count);
-            Assert.Contains(SecurityLabels.REDACT.Code, resource.Meta.Security.Select(s => s.Code));
-            Assert.Contains("ADDITION", resource.Meta.Security.Select(s => s.Code));
+            var metaNode = resourceNode.MutableNode["meta"] as JsonObject;
+            var securityArr = metaNode["security"] as JsonArray;
+            Assert.Equal(2, securityArr.Count);
 
-            resource = new Patient();
+            json = """{"resourceType":"Patient"}""";
+            resourceNode = ResourceJsonNode.Parse(json);
+            element = resourceNode.ToElement(_schema);
             result = new ProcessResult();
-            resourceNode = ElementNode.FromElement(resource.ToTypedElement());
-            _resourceProcessor.AddSecurityTag(resourceNode, result);
-            resource = resourceNode.ToPoco<Patient>();
-            Assert.Null(resource.Meta);
+            _resourceProcessor.AddSecurityTag(resourceNode, element, result);
+            Assert.Null(resourceNode.MutableNode["meta"]);
         }
     }
 }

@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.IO;
-using Hl7.Fhir.Model;
-using Hl7.Fhir.Serialization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Health.Fhir.Anonymizer.Core;
 using Xunit;
 
@@ -16,16 +16,17 @@ namespace Microsoft.Health.Fhir.Anonymizer.FunctionalTests
             string targetContent = File.ReadAllText(targetFile);
             string resultAfterAnonymize = engine.AnonymizeJson(testContent);
             Assert.Equal(Standardize(targetContent), Standardize(resultAfterAnonymize));
-        } 
+        }
 
         private static string Standardize(string jsonContent)
         {
-            var resource = new FhirJsonParser().Parse<Resource>(jsonContent);
-            FhirJsonSerializationSettings serializationSettings = new FhirJsonSerializationSettings
+            // Parse and re-serialize to normalize formatting
+            var node = JsonNode.Parse(jsonContent);
+            var options = new JsonSerializerOptions
             {
-                Pretty = true
+                WriteIndented = true
             };
-            return resource.ToJson(serializationSettings);
+            return node.ToJsonString(options);
         }
     }
 }

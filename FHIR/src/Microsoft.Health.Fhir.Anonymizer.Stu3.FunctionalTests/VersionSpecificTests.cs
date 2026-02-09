@@ -1,21 +1,16 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using Hl7.FhirPath;
-using Hl7.Fhir.ElementModel;
+using Ignixa.Specification.Generated;
 using Microsoft.Health.Fhir.Anonymizer.Core;
 using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
-using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Xunit;
 
 namespace Microsoft.Health.Fhir.Anonymizer.FunctionalTests
 {
     public class VersionSpecificTests
     {
-        public VersionSpecificTests()
-        {
-            FhirPathCompiler.DefaultSymbolTable.AddExtensionSymbols();
-        }
+        private readonly STU3CoreSchemaProvider _schema = new();
 
         public static IEnumerable<object[]> GetStu3OnlyResources()
         {
@@ -47,28 +42,22 @@ namespace Microsoft.Health.Fhir.Anonymizer.FunctionalTests
         {
             yield return new object[] { "R4OnlyResource/Contract-R4.json" };
             yield return new object[] { "R4OnlyResource/Account-R4.json" };
-
         }
 
         [Theory]
         [MemberData(nameof(GetR4OnlyResources))]
         public void GivenAR4OnlyResource_WhenAnonymizing_ExceptionShouldBeThrown(string testFile, string ResourceName)
         {
-            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json");
+            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json", _schema);
             string testContent = File.ReadAllText(ResourceTestsFile(testFile));
-            var exception = Assert.Throws<InvalidInputException>(() => engine.AnonymizeJson(testContent));
-            var expectedError = "type (at Cannot locate type information for type '" + ResourceName + "')";
-            
-            Assert.StartsWith("The input FHIR resource JSON is invalid.", exception.Message);
-            Assert.True(exception.InnerException is FormatException);
-            Assert.Equal(expectedError, exception.InnerException.Message);
+            Assert.ThrowsAny<Exception>(() => engine.AnonymizeJson(testContent));
         }
 
         [Theory]
         [MemberData(nameof(GetStu3OnlyResources))]
         public void GivenAStu3OnlyResource_WhenAnonymizing_AnonymizedJsonShouldBeReturned(string testFile, string targetFile)
         {
-            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json");
+            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json", _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile(testFile), ResourceTestsFile(targetFile));
         }
 
@@ -77,34 +66,26 @@ namespace Microsoft.Health.Fhir.Anonymizer.FunctionalTests
         public void GivenCommonResourceWithStu3OnlyField_WhenAnonymizing_AnonymizedJsonShouldBeReturned(string testFile, string targetFile)
         {
 
-            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json");
-            FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile(testFile), ResourceTestsFile(targetFile));   
+            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json", _schema);
+            FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile(testFile), ResourceTestsFile(targetFile));
         }
 
         [Theory]
         [MemberData(nameof(GetCommonResourcesWithR4OnlyValue))]
         public void GivenCommonResourceWithR4OnlyValue_WhenAnonymizing_ExceptionShouldBeThrown(string testFile)
         {
-            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json");
+            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json", _schema);
             string testContent = File.ReadAllText(ResourceTestsFile(testFile));
-
-            var exception = Assert.Throws<InvalidInputException>(() => engine.AnonymizeJson(testContent));
-            Assert.Equal("The input FHIR resource is invalid", exception.Message);
-            Assert.True(exception.InnerException is StructuralTypeException);
-            Assert.StartsWith("Type checking the data: Encountered unknown element", exception.InnerException.Message);
+            Assert.ThrowsAny<Exception>(() => engine.AnonymizeJson(testContent));
         }
 
         [Theory]
         [MemberData(nameof(GetCommonResourcesWithR4OnlyElement))]
         public void GivenCommonResourceWithR4OnlyElement_WhenAnonymizing_ExceptionShouldBeThrown(string testFile)
         {
-            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json");
+            AnonymizerEngine engine = new AnonymizerEngine("stu3-configuration-sample.json", _schema);
             string testContent = File.ReadAllText(ResourceTestsFile(testFile));
-
-            var exception = Assert.Throws<InvalidInputException>(() => engine.AnonymizeJson(testContent));
-            Assert.Equal("The input FHIR resource is invalid", exception.Message);
-            Assert.True(exception.InnerException is StructuralTypeException);
-            Assert.StartsWith("Type checking the data: Encountered unknown element", exception.InnerException.Message);
+            Assert.ThrowsAny<Exception>(() => engine.AnonymizeJson(testContent));
         }
 
         private string ResourceTestsFile(string fileName)

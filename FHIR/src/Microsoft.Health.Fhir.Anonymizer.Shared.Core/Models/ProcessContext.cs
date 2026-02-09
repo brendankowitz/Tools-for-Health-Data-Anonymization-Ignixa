@@ -1,10 +1,8 @@
-﻿using System.Collections.Generic;
-using Hl7.Fhir.ElementModel;
+using Ignixa.Abstractions;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Models
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Models;
+
+public class ProcessContext
 {
-    public class ProcessContext
-    {
-        public HashSet<ElementNode> VisitedNodes { get; set; }
-    }
+    public HashSet<IElement> VisitedNodes { get; set; } = [];
 }

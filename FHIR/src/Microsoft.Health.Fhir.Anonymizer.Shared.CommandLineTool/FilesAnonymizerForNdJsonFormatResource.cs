@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Ignixa.Abstractions;
 using Microsoft.Health.Fhir.Anonymizer.Core;
 using Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
 using Microsoft.Health.Fhir.Anonymizer.Core.PartitionedExecution;
@@ -16,19 +17,21 @@ namespace Microsoft.Health.Fhir.Anonymizer.Tool
         private string _outputFolder;
         private string _configFilePath;
         private AnonymizationToolOptions _options;
+        private ISchema _schema;
 
         public FilesAnonymizerForNdJsonFormatResource(
             string configFilePath,
             string inputFolder,
             string outputFolder,
-            AnonymizationToolOptions options)
+            AnonymizationToolOptions options,
+            ISchema schema)
         {
             _inputFolder = inputFolder;
             _outputFolder = outputFolder;
             _configFilePath = configFilePath;
 
             _options = options;
-            AnonymizerEngine.InitializeFhirPathExtensionSymbols();
+            _schema = schema;
         }
 
         public async Task AnonymizeAsync()
@@ -71,7 +74,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Tool
                 {
                     using FhirStreamReader reader = new FhirStreamReader(inputStream);
                     using FhirStreamConsumer consumer = new FhirStreamConsumer(outputStream);
-                    var engine = AnonymizerEngine.CreateWithFileContext(_configFilePath, bulkResourceFileName, _inputFolder);
+                    var engine = AnonymizerEngine.CreateWithFileContext(_configFilePath, _schema, bulkResourceFileName, _inputFolder);
                     Func<string, string> anonymizeFunction = (content) =>
                     {
                         try

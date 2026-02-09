@@ -1,53 +1,55 @@
-﻿using Hl7.Fhir.Model;
+using System.Text.Json.Nodes;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Models
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Models;
+
+public static class SecurityLabels
 {
-    public static class SecurityLabels
+    public record SecurityLabel(string? System, string Code, string Display);
+
+    public static readonly SecurityLabel REDACT = new(
+        "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+        "REDACTED",
+        "redacted");
+
+    public static readonly SecurityLabel ABSTRED = new(
+        "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+        "ABSTRED",
+        "abstracted");
+
+    public static readonly SecurityLabel CRYTOHASH = new(
+        "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+        "CRYTOHASH",
+        "cryptographic hash function");
+
+    public static readonly SecurityLabel MASKED = new(
+        "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+        "MASKED",
+        "masked");
+
+    public static readonly SecurityLabel PERTURBED = new(
+        null,
+        "PERTURBED",
+        "exact value is replaced with another exact value");
+
+    public static readonly SecurityLabel SUBSTITUTED = new(
+        null,
+        "SUBSTITUTED",
+        "exact value is replaced with a predefined value");
+
+    public static readonly SecurityLabel GENERALIZED = new(
+        null,
+        "GENERALIZED",
+        "exact value is replaced with a general value");
+
+    public static JsonObject ToJsonObject(this SecurityLabel label)
     {
-        public static readonly Coding REDACT = new Coding()
+        var obj = new JsonObject();
+        if (label.System is not null)
         {
-            System = "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
-            Code = "REDACTED",
-            Display = "redacted"
-        };
-
-        public static readonly Coding ABSTRED = new Coding()
-        {
-            System = "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
-            Code = "ABSTRED",
-            Display = "abstracted"
-        };
-
-        public static readonly Coding CRYTOHASH = new Coding()
-        {
-            System = "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
-            Code = "CRYTOHASH",
-            Display = "cryptographic hash function"
-        };
-
-        public static readonly Coding MASKED = new Coding()
-        {
-            System = "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
-            Code = "MASKED",
-            Display = "masked"
-        };
-
-        public static readonly Coding PERTURBED = new Coding()
-        {
-            Code = "PERTURBED",
-            Display = "exact value is replaced with another exact value"
-        };
-
-        public static readonly Coding SUBSTITUTED = new Coding()
-        {
-            Code = "SUBSTITUTED",
-            Display = "exact value is replaced with a predefined value"
-        };
-
-        public static readonly Coding GENERALIZED = new Coding()
-        {
-            Code = "GENERALIZED",
-            Display = "exact value is replaced with a general value"
-        };
+            obj["system"] = label.System;
+        }
+        obj["code"] = label.Code;
+        obj["display"] = label.Display;
+        return obj;
     }
 }

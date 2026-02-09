@@ -1,23 +1,23 @@
-﻿using Hl7.Fhir.ElementModel;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
 using Microsoft.Health.Fhir.Anonymizer.Core.Visitors;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Extensions
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
+
+public static class ElementNodeVisitorExtensions
 {
-    public static class ElementNodeVisitorExtensions
+    public static void Accept(this IElement node, ResourceJsonNode resource, AbstractElementNodeVisitor visitor)
     {
-        public static void Accept(this ElementNode node, AbstractElementNodeVisitor visitor)
+        bool shouldVisitChild = visitor.Visit(resource, node);
+
+        if (shouldVisitChild)
         {
-            bool shouldVisitChild = visitor.Visit(node);
-
-            if (shouldVisitChild)
+            foreach (var child in node.Children())
             {
-                foreach (var child in node.Children())
-                {
-                    ((ElementNode)child).Accept(visitor);
-                }
+                child.Accept(resource, visitor);
             }
-
-            visitor.EndVisit(node);
         }
+
+        visitor.EndVisit(resource, node);
     }
 }

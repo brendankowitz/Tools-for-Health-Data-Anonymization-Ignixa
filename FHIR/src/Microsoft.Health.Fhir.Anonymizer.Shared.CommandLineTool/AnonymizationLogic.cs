@@ -1,12 +1,13 @@
 ﻿using System;
 using System.IO;
 using System.Threading.Tasks;
+using Ignixa.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Health.Fhir.Anonymizer.Core;
 
 namespace Microsoft.Health.Fhir.Anonymizer.Tool
 {
-    internal static class AnonymizationLogic
+    internal static partial class AnonymizationLogic
     {
         internal static async Task AnonymizeAsync(Options options)
         {
@@ -33,13 +34,15 @@ namespace Microsoft.Health.Fhir.Anonymizer.Tool
                     ValidateOutput = options.ValidateOutput
                 };
 
+                ISchema schema = GetSchema();
+
                 if (options.IsBulkData)
                 {
-                    await new FilesAnonymizerForNdJsonFormatResource(configFilePath, inputFolder, outputFolder, toolOptions).AnonymizeAsync().ConfigureAwait(false);
+                    await new FilesAnonymizerForNdJsonFormatResource(configFilePath, inputFolder, outputFolder, toolOptions, schema).AnonymizeAsync().ConfigureAwait(false);
                 }
                 else
                 {
-                    await new FilesAnonymizerForJsonFormatResource(configFilePath, inputFolder, outputFolder, toolOptions).AnonymizeAsync().ConfigureAwait(false);
+                    await new FilesAnonymizerForJsonFormatResource(configFilePath, inputFolder, outputFolder, toolOptions, schema).AnonymizeAsync().ConfigureAwait(false);
                 }
                 Console.WriteLine($"Finished processing '{inputFolder}'!");
             }
@@ -48,6 +51,8 @@ namespace Microsoft.Health.Fhir.Anonymizer.Tool
                 DisposeAnonymizerLogging();
             }
         }
+
+        private static partial ISchema GetSchema();
 
         private static bool IsSameDirectory(string inputFolder, string outputFolder)
         {

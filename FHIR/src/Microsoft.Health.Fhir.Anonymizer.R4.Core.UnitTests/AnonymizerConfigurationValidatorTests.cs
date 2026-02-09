@@ -1,11 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Hl7.FhirPath;
+using System.Text.Json;
 using Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
 using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
-using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
-using Newtonsoft.Json;
 using Xunit;
 
 namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.AnonymizerConfigurations
@@ -14,13 +12,8 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.AnonymizerConfiguratio
     {
         private readonly AnonymizerConfigurationValidator _validator = new AnonymizerConfigurationValidator();
 
-        public AnonymizerConfigurationValidatorTests()
-        {
-            FhirPathCompiler.DefaultSymbolTable.AddExtensionSymbols();
-        }
-
         public static IEnumerable<object[]> GetConfigsWithInvalidFhirVersion()
-        {      
+        {
             yield return new object[] { "./TestConfigurationsVersion/configuration-Stu3-version.json" };
             yield return new object[] { "./TestConfigurationsVersion/configuration-invalid-version.json" };
         }
@@ -37,7 +30,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.AnonymizerConfiguratio
         public void GivenAnInvalidVersion_WhenCreateAnonymizerConfigurationManager_ExceptionShouldBeThrown(string configFilePath)
         {
             var content = File.ReadAllText(configFilePath);
-            var _config = JsonConvert.DeserializeObject<AnonymizerConfiguration>(content);
+            var _config = JsonSerializer.Deserialize<AnonymizerConfiguration>(content);
             Assert.Throws<AnonymizerConfigurationException>(() => _validator.Validate(_config));
         }
 

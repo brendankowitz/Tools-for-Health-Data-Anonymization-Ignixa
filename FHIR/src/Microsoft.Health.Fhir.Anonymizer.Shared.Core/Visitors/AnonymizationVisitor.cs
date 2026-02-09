@@ -1,60 +1,56 @@
-﻿using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
-using Hl7.Fhir.ElementModel;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
 using Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
+using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Microsoft.Health.Fhir.Anonymizer.Core.Models;
 using Microsoft.Health.Fhir.Anonymizer.Core.Processors;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Visitors
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Visitors;
+
+public class AnonymizationVisitor : AbstractElementNodeVisitor
 {
-    public class AnonymizationVisitor : AbstractElementNodeVisitor
+    private readonly ResourceProcessor _resourceProcessor;
+    private readonly Stack<(IElement Node, ProcessResult Result)> _contextStack = new();
+
+    public bool AddSecurityTag { get; set; } = true;
+
+    public AnonymizationVisitor(AnonymizationFhirPathRule[] rules, Dictionary<string, IAnonymizerProcessor> processors)
     {
-        private readonly ResourceProcessor _resourceProcessor;
-        private readonly Stack<Tuple<ElementNode, ProcessResult>> _contextStack = new Stack<Tuple<ElementNode, ProcessResult>>();
+        _resourceProcessor = new ResourceProcessor(rules, processors);
+    }
 
-        public bool AddSecurityTag { get; set; } = true;
-
-        public AnonymizationVisitor(AnonymizationFhirPathRule[] rules, Dictionary<string, IAnonymizerProcessor> processors)
+    public override bool Visit(ResourceJsonNode resource, IElement node)
+    {
+        if (node.IsFhirResource())
         {
-            _resourceProcessor = new ResourceProcessor(rules, processors);
+            var result = _resourceProcessor.Process(resource, node);
+            _contextStack.Push((node, result));
         }
 
-        public override bool Visit(ElementNode node)
+        return true;
+    }
+
+    public override void EndVisit(ResourceJsonNode resource, IElement node)
+    {
+        if (node.IsFhirResource())
         {
-            if (node.IsFhirResource())
+            var context = _contextStack.Pop();
+            var result = context.Result;
+
+            if (context.Node != node)
             {
-                var result = _resourceProcessor.Process(node);
-                _contextStack.Push(new Tuple<ElementNode, ProcessResult>(node, result));
+                throw new ConstraintException("Internal error: access wrong context.");
             }
 
-            return true;
-        }
-
-        public override void EndVisit(ElementNode node)
-        {
-            if (node.IsFhirResource())
+            if (_contextStack.Count > 0)
             {
-                Tuple<ElementNode, ProcessResult> context = _contextStack.Pop();
-                ProcessResult result = context.Item2;
+                _contextStack.Peek().Result.Update(result);
+            }
 
-                if (context.Item1 != node)
-                {
-                    // Should never throw exception here. In case any bug happen, we can get clear message for this exception.
-                    throw new ConstraintException("Internal error: access wrong context.");
-                }
-                
-                if (_contextStack.Any())
-                {
-                    _contextStack.Peek().Item2.Update(result);
-                }
-
-                if (AddSecurityTag && !node.IsContainedNode())
-                {
-                    _resourceProcessor.AddSecurityTag(node, result);
-                }
+            if (AddSecurityTag && !node.IsContainedNode())
+            {
+                _resourceProcessor.AddSecurityTag(resource, node, result);
             }
         }
     }

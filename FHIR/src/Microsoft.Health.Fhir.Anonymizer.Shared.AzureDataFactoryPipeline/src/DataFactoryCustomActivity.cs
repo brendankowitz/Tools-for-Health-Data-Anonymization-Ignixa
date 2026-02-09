@@ -3,16 +3,18 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Blobs.Specialized;
+using Ignixa.Abstractions;
 using Microsoft.Health.Fhir.Anonymizer.AzureDataFactoryPipeline.src;
 using Microsoft.Health.Fhir.Anonymizer.Core;
 using Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
 using Microsoft.Health.Fhir.Anonymizer.Core.PartitionedExecution;
-using Newtonsoft.Json;
 
 namespace Microsoft.Health.Fhir.Anonymizer.DataFactoryTool
 {
@@ -21,6 +23,12 @@ namespace Microsoft.Health.Fhir.Anonymizer.DataFactoryTool
         private readonly string _activityConfigurationFile = "activity.json";
         private readonly string _datasetsConfigurationFile = "datasets.json";
         private readonly string _configFile = "./configuration-sample.json";
+        private readonly ISchema _schema;
+
+        public DataFactoryCustomActivity(ISchema schema)
+        {
+            _schema = schema;
+        }
 
         public static Lazy<BlobClientOptions> BlobClientOptions = new Lazy<BlobClientOptions>( () =>
         {
@@ -34,16 +42,18 @@ namespace Microsoft.Health.Fhir.Anonymizer.DataFactoryTool
         });
         public ActivityInputData LoadActivityInput()
         {
-            dynamic datasets = JsonConvert.DeserializeObject(File.ReadAllText(_datasetsConfigurationFile));
-            var sourceContainerName = (string)datasets[0].properties.typeProperties.location.container;
-            var sourceFolderPath = (string)datasets[0].properties.typeProperties.location.folderPath;
-            var destinationContainerName = (string)datasets[1].properties.typeProperties.location.container;
-            var destinationFolderPath = (string)datasets[1].properties.typeProperties.location.folderPath;
+            var datasetsJson = File.ReadAllText(_datasetsConfigurationFile);
+            var datasets = JsonNode.Parse(datasetsJson).AsArray();
+            var sourceContainerName = datasets[0]["properties"]["typeProperties"]["location"]["container"].GetValue<string>();
+            var sourceFolderPath = datasets[0]["properties"]["typeProperties"]["location"]["folderPath"].GetValue<string>();
+            var destinationContainerName = datasets[1]["properties"]["typeProperties"]["location"]["container"].GetValue<string>();
+            var destinationFolderPath = datasets[1]["properties"]["typeProperties"]["location"]["folderPath"].GetValue<string>();
 
-            dynamic activity = JsonConvert.DeserializeObject(File.ReadAllText(_activityConfigurationFile));
-            var sourceConnectionString = (string)activity.typeProperties.extendedProperties.sourceConnectionString;
-            var destinationConnectionString = (string)activity.typeProperties.extendedProperties.destinationConnectionString;
-            bool skipExistedFile = (bool)activity.typeProperties.extendedProperties.skipExistedBlob;
+            var activityJson = File.ReadAllText(_activityConfigurationFile);
+            var activity = JsonNode.Parse(activityJson);
+            var sourceConnectionString = activity["typeProperties"]["extendedProperties"]["sourceConnectionString"].GetValue<string>();
+            var destinationConnectionString = activity["typeProperties"]["extendedProperties"]["destinationConnectionString"].GetValue<string>();
+            bool skipExistedFile = activity["typeProperties"]["extendedProperties"]["skipExistedBlob"].GetValue<bool>();
 
             return new ActivityInputData
             {
@@ -155,7 +165,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.DataFactoryTool
                 using (var reader = new StreamReader(contentStream))
                 {
                     string input = await reader.ReadToEndAsync();
-                    var engine = AnonymizerEngine.CreateWithFileContext(_configFile, blobName, inputFolderPrefix);
+                    var engine = AnonymizerEngine.CreateWithFileContext(_configFile, _schema, blobName, inputFolderPrefix);
                     var settings = new AnonymizerSettings()
                     {
                         IsPrettyOutput = true
@@ -197,7 +207,7 @@ namespace Microsoft.Health.Fhir.Anonymizer.DataFactoryTool
             using FhirBlobDataStream inputStream = new FhirBlobDataStream(inputBlobClient);
             FhirStreamReader reader = new FhirStreamReader(inputStream);
             FhirBlobConsumer consumer = new FhirBlobConsumer(outputBlobClient);
-            var engine = AnonymizerEngine.CreateWithFileContext(_configFile, blobName, inputFolderPrefix);
+            var engine = AnonymizerEngine.CreateWithFileContext(_configFile, _schema, blobName, inputFolderPrefix);
             Func<string, string> anonymizerFunction = (item) =>
             {
                 try
@@ -252,8 +262,6 @@ namespace Microsoft.Health.Fhir.Anonymizer.DataFactoryTool
         {
             // Increase connection limit of single endpoint: 2 => 128
             System.Net.ServicePointManager.DefaultConnectionLimit = 128;
-            AnonymizerEngine.InitializeFhirPathExtensionSymbols();
-
             var input = LoadActivityInput();
             await AnonymizeDataset(input, force).ConfigureAwait(false);
         }

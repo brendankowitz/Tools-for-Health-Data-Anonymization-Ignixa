@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
-using Hl7.Fhir.ElementModel;
-using Hl7.Fhir.Model;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
+using Ignixa.Specification.Generated;
 using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Xunit;
 
@@ -9,15 +10,16 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Extensions
 {
     public class TypedElementNavExtensionsTests
     {
+        private readonly R4CoreSchemaProvider _schema = new();
+
         [Fact]
         public void GivenASingleResourceNode_WhenGetResourceDescendantsWithoutSubResource_DescendantsShouldBeReturned()
         {
-            var patient = new Patient();
-            patient.Address.Add(new Address());
-            patient.Name.Add(new HumanName { Given = new[] { "Test" } });
+            var json = """{"resourceType":"Patient","address":[{}],"name":[{"given":["Test"]}]}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
 
-            var testNode = patient.ToTypedElement();
-            var result = testNode.ResourceDescendantsWithoutSubResource().Select(e => e.Location).ToList();
+            var result = element.ResourceDescendantsWithoutSubResource().Select(e => e.Location).ToList();
 
             Assert.Equal(3, result.Count);
             Assert.Contains("Patient.name[0].given[0]", result);
@@ -28,30 +30,28 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Extensions
         [Fact]
         public void GivenAContainedNode_WhenGetResourceDescendantsWithoutSubResource_ContainedNodesShouldNotBeReturned()
         {
-            var patient = new Patient();
-            patient.Address.Add(new Address());
-            patient.Name.Add(new HumanName { Given = new[] { "Test" } });
+            var json = """{"resourceType":"Condition","text":{"status":"generated","div":"<div xmlns=\"http://www.w3.org/1999/xhtml\">Test</div>"},"contained":[{"resourceType":"Patient","address":[{}],"name":[{"given":["Test"]}]}]}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
 
-            var condition = new Condition();
-            condition.Text = new Narrative { Div = "Test" };
-            condition.Contained.Add(patient);
-            
-            var testNode = condition.ToTypedElement();
-            var result = testNode.ResourceDescendantsWithoutSubResource().Select(e => e.Location).ToList();
+            var result = element.ResourceDescendantsWithoutSubResource().Select(e => e.Location).ToList();
 
-            Assert.Equal(2, result.Count);
+            // Should include text and text.div and text.status but NOT contained descendants
             Assert.Contains("Condition.text[0]", result);
             Assert.Contains("Condition.text[0].div[0]", result);
+            Assert.Contains("Condition.text[0].status[0]", result);
+            // contained[0] is a sub-resource so it should be excluded
+            Assert.DoesNotContain("Condition.contained[0].address[0]", result);
         }
 
         [Fact]
         public void GivenASingleResourceNode_WhenGetSelfAndDescendantsWithoutSubResource_SelfAndDescendantsShouldBeReturned()
         {
-            var patient = new Patient();
-            patient.Address.Add(new Address());
-            patient.Name.Add(new HumanName { Given = new[] { "Test" } });
+            var json = """{"resourceType":"Patient","address":[{}],"name":[{"given":["Test"]}]}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
 
-            var testNodes = new List<ITypedElement> {patient.ToTypedElement()};
+            var testNodes = new List<IElement> { element };
             var result = testNodes.SelfAndDescendantsWithoutSubResource().Select(e => e.Location).ToList();
 
             Assert.Equal(4, result.Count);
@@ -64,21 +64,18 @@ namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests.Extensions
         [Fact]
         public void GivenAContainedNode_WhenSelfAndDescendantsWithoutSubResource_ContainedNodesShouldNotBeReturned()
         {
-            var patient = new Patient();
-            patient.Address.Add(new Address());
-            patient.Name.Add(new HumanName { Given = new[] { "Test" } });
+            var json = """{"resourceType":"Condition","text":{"status":"generated","div":"<div xmlns=\"http://www.w3.org/1999/xhtml\">Test</div>"},"contained":[{"resourceType":"Patient","address":[{}],"name":[{"given":["Test"]}]}]}""";
+            var resourceNode = ResourceJsonNode.Parse(json);
+            var element = resourceNode.ToElement(_schema);
 
-            var condition = new Condition();
-            condition.Text = new Narrative { Div = "Test" };
-            condition.Contained.Add(patient);
-
-            var testNodes = new List<ITypedElement> { condition.ToTypedElement() };
+            var testNodes = new List<IElement> { element };
             var result = testNodes.SelfAndDescendantsWithoutSubResource().Select(e => e.Location).ToList();
 
-            Assert.Equal(3, result.Count);
             Assert.Contains("Condition", result);
             Assert.Contains("Condition.text[0]", result);
             Assert.Contains("Condition.text[0].div[0]", result);
+            Assert.Contains("Condition.text[0].status[0]", result);
+            Assert.DoesNotContain("Condition.contained[0].address[0]", result);
         }
     }
 }

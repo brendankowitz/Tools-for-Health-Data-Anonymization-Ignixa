@@ -1,55 +1,49 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations
+namespace Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
+
+public class AnonymizerConfiguration
 {
-    [DataContract]
-    public class AnonymizerConfiguration
+    [JsonPropertyName("fhirVersion")]
+    public string? FhirVersion { get; set; }
+
+    [JsonPropertyName("processingErrors")]
+    public ProcessingErrorsOption processingErrors { get; set; } = ProcessingErrorsOption.Raise;
+
+    [JsonPropertyName("fhirPathRules")]
+    public Dictionary<string, object>[] FhirPathRules { get; set; } = [];
+
+    [JsonPropertyName("parameters")]
+    public ParameterConfiguration ParameterConfiguration { get; set; } = new();
+
+    private static readonly Lazy<string> s_defaultCryptoKey = new(() => Guid.NewGuid().ToString("N"));
+
+    public void GenerateDefaultParametersIfNotConfigured()
     {
-        [DataMember(Name = "fhirVersion")]
-        public string FhirVersion { get; set; }
-
-        [DataMember(Name = "processingErrors")]
-        public ProcessingErrorsOption processingErrors { get; set; } = ProcessingErrorsOption.Raise;
-
-        [DataMember(Name = "fhirPathRules")]
-        public Dictionary<string, object>[] FhirPathRules { get; set; }
-
-        [DataMember(Name = "parameters")]
-        public ParameterConfiguration ParameterConfiguration { get; set; }
-
-        // Static default crypto hash key to provide a same default key for all engine instances
-        private static readonly Lazy<string> s_defaultCryptoKey = new Lazy<string>(() => Guid.NewGuid().ToString("N"));
-
-        public void GenerateDefaultParametersIfNotConfigured()
+        if (ParameterConfiguration is null)
         {
-            // if not configured, a random string will be generated as date shift key, others will keep their default values
-            if (ParameterConfiguration == null)
+            ParameterConfiguration = new ParameterConfiguration
             {
-                ParameterConfiguration = new ParameterConfiguration
-                {
-                    DateShiftKey = Guid.NewGuid().ToString("N"),
-                    CryptoHashKey = s_defaultCryptoKey.Value,
-                    EncryptKey = s_defaultCryptoKey.Value
-                };
-                return;
-            }
-            
-            if (string.IsNullOrEmpty(ParameterConfiguration.DateShiftKey))
-            {
-                ParameterConfiguration.DateShiftKey = Guid.NewGuid().ToString("N");
-            }
+                DateShiftKey = Guid.NewGuid().ToString("N"),
+                CryptoHashKey = s_defaultCryptoKey.Value,
+                EncryptKey = s_defaultCryptoKey.Value
+            };
+            return;
+        }
 
-            if (string.IsNullOrEmpty(ParameterConfiguration.CryptoHashKey))
-            {
-                ParameterConfiguration.CryptoHashKey = s_defaultCryptoKey.Value;
-            }
+        if (string.IsNullOrEmpty(ParameterConfiguration.DateShiftKey))
+        {
+            ParameterConfiguration.DateShiftKey = Guid.NewGuid().ToString("N");
+        }
 
-            if (string.IsNullOrEmpty(ParameterConfiguration.EncryptKey))
-            {
-                ParameterConfiguration.EncryptKey = s_defaultCryptoKey.Value;
-            }
+        if (string.IsNullOrEmpty(ParameterConfiguration.CryptoHashKey))
+        {
+            ParameterConfiguration.CryptoHashKey = s_defaultCryptoKey.Value;
+        }
+
+        if (string.IsNullOrEmpty(ParameterConfiguration.EncryptKey))
+        {
+            ParameterConfiguration.EncryptKey = s_defaultCryptoKey.Value;
         }
     }
 }

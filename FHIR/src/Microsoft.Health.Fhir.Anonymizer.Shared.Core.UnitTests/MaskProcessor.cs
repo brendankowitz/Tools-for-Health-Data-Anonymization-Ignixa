@@ -1,32 +1,35 @@
-﻿using Hl7.Fhir.ElementModel;
+﻿using System;
+using System.Collections.Generic;
+using System.Text.Json.Nodes;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
+using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Microsoft.Health.Fhir.Anonymizer.Core.Models;
 using Microsoft.Health.Fhir.Anonymizer.Core.Processors;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
 
 namespace Microsoft.Health.Fhir.Anonymizer.Core.UnitTests
 {
     internal class MaskProcessor : IAnonymizerProcessor
     {
-        private int _maskedLength;
+        private readonly int _maskedLength;
 
-        public MaskProcessor(JObject setting)
+        public MaskProcessor(JsonObject setting)
         {
-            _maskedLength = int.Parse(setting.GetValue("maskedLength", StringComparison.OrdinalIgnoreCase).ToString());
+            _maskedLength = int.Parse(setting["maskedLength"]?.ToString() ?? "0");
         }
 
-        public ProcessResult Process(ElementNode node, ProcessContext context = null, Dictionary<string, object> settings = null)
+        public ProcessResult Process(ResourceJsonNode resource, IElement node, ProcessContext? context = null, Dictionary<string, object>? settings = null)
         {
-            
             var result = new ProcessResult();
             if (node.Value == null)
             {
                 return result;
             }
 
-            var mask = new string('*', this._maskedLength);
-            node.Value = node.Value.ToString().Length > _maskedLength ? mask + node.Value.ToString()[this._maskedLength..] : mask;
+            var mask = new string('*', _maskedLength);
+            var currentValue = node.Value.ToString() ?? string.Empty;
+            var newValue = currentValue.Length > _maskedLength ? mask + currentValue[_maskedLength..] : mask;
+            node.SetValue(newValue);
             return result;
         }
     }

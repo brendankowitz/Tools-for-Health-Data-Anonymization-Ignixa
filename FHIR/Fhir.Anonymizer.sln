@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29519.87
@@ -9,72 +9,40 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{BE752207-C
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{4273D1F5-D916-4291-8B60-7D74202D425E}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.R4.Core", "src\Microsoft.Health.Fhir.Anonymizer.R4.Core\Microsoft.Health.Fhir.Anonymizer.R4.Core.csproj", "{3CDEF833-6D92-4770-BCEB-164A47A7270E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer", "src\Ignixa.Anonymizer\Ignixa.Anonymizer.csproj", "{C5D189D4-737E-4CD7-9904-94399E58248A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.R4.Core.UnitTests", "src\Microsoft.Health.Fhir.Anonymizer.R4.Core.UnitTests\Microsoft.Health.Fhir.Anonymizer.R4.Core.UnitTests.csproj", "{25653F35-598C-4312-9C29-6F1E96DF1FFE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.Core.UnitTests", "src\Ignixa.Anonymizer.Core.UnitTests\Ignixa.Anonymizer.Core.UnitTests.csproj", "{25653F35-598C-4312-9C29-6F1E96DF1FFE}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.R4.FunctionalTests", "src\Microsoft.Health.Fhir.Anonymizer.R4.FunctionalTests\Microsoft.Health.Fhir.Anonymizer.R4.FunctionalTests.csproj", "{E3AE92AA-1C32-4533-B220-2C3DB4B3BF66}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.FunctionalTests", "src\Ignixa.Anonymizer.FunctionalTests\Ignixa.Anonymizer.FunctionalTests.csproj", "{E3AE92AA-1C32-4533-B220-2C3DB4B3BF66}"
 EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Microsoft.Health.Fhir.Anonymizer.Shared.Core", "src\Microsoft.Health.Fhir.Anonymizer.Shared.Core\Microsoft.Health.Fhir.Anonymizer.Shared.Core.shproj", "{8918CE75-F36E-4CB4-8232-12024A1E41AC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.CommandLineTool", "src\Ignixa.Anonymizer.CommandLineTool\Ignixa.Anonymizer.CommandLineTool.csproj", "{14F63B12-5A81-4706-A0D9-F07693DA3089}"
 EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests", "src\Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests\Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests.shproj", "{F7A47FD1-BD24-41A6-B3C6-2DD062523271}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.AzureDataFactoryPipeline", "src\Ignixa.Anonymizer.AzureDataFactoryPipeline\Ignixa.Anonymizer.AzureDataFactoryPipeline.csproj", "{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}"
 EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests", "src\Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests\Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests.shproj", "{19E3E7A2-17A6-4708-B9F2-04A2C9968C83}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Anonymizer.AzureDataFactoryPipeline.UnitTests", "src\Ignixa.Anonymizer.AzureDataFactoryPipeline.UnitTests\Ignixa.Anonymizer.AzureDataFactoryPipeline.UnitTests.csproj", "{60018A51-8D65-4599-8A0E-B691F94D5AFA}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.Stu3.Core", "src\Microsoft.Health.Fhir.Anonymizer.Stu3.Core\Microsoft.Health.Fhir.Anonymizer.Stu3.Core.csproj", "{54F67473-3873-4EB0-BDF1-1647EF224910}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Abstractions", "..\..\ignixa-fhir\src\Core\Ignixa.Abstractions\Ignixa.Abstractions.csproj", "{71474B81-0988-4085-9098-0B33138953B2}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.Stu3.Core.UnitTests", "src\Microsoft.Health.Fhir.Anonymizer.Stu3.Core.UnitTests\Microsoft.Health.Fhir.Anonymizer.Stu3.Core.UnitTests.csproj", "{A83E59E1-D6B2-4FA4-A08B-A38276C1A7D0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Serialization", "..\..\ignixa-fhir\src\Core\Ignixa.Serialization\Ignixa.Serialization.csproj", "{5F782F5D-1694-4EEF-9329-573CF4E3EB47}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.Stu3.FunctionalTests", "src\Microsoft.Health.Fhir.Anonymizer.Stu3.FunctionalTests\Microsoft.Health.Fhir.Anonymizer.Stu3.FunctionalTests.csproj", "{4047A680-A94F-4B50-BCD9-8F34838D23E4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Analyzers", "..\..\ignixa-fhir\src\Core\Ignixa.Analyzers\Ignixa.Analyzers.csproj", "{F752A4F8-F07F-446C-B7AA-A4CB5DF65886}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.R4.AzureDataFactoryPipeline", "src\Microsoft.Health.Fhir.Anonymizer.R4.AzureDataFactoryPipeline\Microsoft.Health.Fhir.Anonymizer.R4.AzureDataFactoryPipeline.csproj", "{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.FhirPath", "..\..\ignixa-fhir\src\Core\Ignixa.FhirPath\Ignixa.FhirPath.csproj", "{F336F11D-3D6C-4382-8CAD-CDA285971936}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.R4.AzureDataFactoryPipeline.UnitTests", "src\Microsoft.Health.Fhir.Anonymizer.R4.AzureDataFactoryPipeline.UnitTests\Microsoft.Health.Fhir.Anonymizer.R4.AzureDataFactoryPipeline.UnitTests.csproj", "{60018A51-8D65-4599-8A0E-B691F94D5AFA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.FhirPath.Generators", "..\..\ignixa-fhir\src\Core\Ignixa.FhirPath.Generators\Ignixa.FhirPath.Generators.csproj", "{35AC47A9-156A-441E-ADA0-92C6812F7846}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.R4.CommandLineTool", "src\Microsoft.Health.Fhir.Anonymizer.R4.CommandLineTool\Microsoft.Health.Fhir.Anonymizer.R4.CommandLineTool.csproj", "{14F63B12-5A81-4706-A0D9-F07693DA3089}"
-EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline", "src\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.shproj", "{B1CC2F6C-F581-4495-8B38-ADBFBB1A6C29}"
-EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests", "src\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests.shproj", "{24CA7A36-95FF-4E86-9ED8-2C073576DB7B}"
-EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool", "src\Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool\Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool.shproj", "{140255C7-6C80-4A3C-A248-AE8CDFDCF907}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.Stu3.AzureDataFactoryPipeline", "src\Microsoft.Health.Fhir.Anonymizer.Stu3.AzureDataFactoryPipeline\Microsoft.Health.Fhir.Anonymizer.Stu3.AzureDataFactoryPipeline.csproj", "{57035793-441B-4347-935C-3D19CE52C709}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.Stu3.AzureDataFactoryPipeline.UnitTests", "src\Microsoft.Health.Fhir.Anonymizer.Stu3.AzureDataFactoryPipeline.UnitTests\Microsoft.Health.Fhir.Anonymizer.Stu3.AzureDataFactoryPipeline.UnitTests.csproj", "{8BAD1364-4C47-443A-95E9-DB624FDF78C8}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Microsoft.Health.Fhir.Anonymizer.Stu3.CommandLineTool", "src\Microsoft.Health.Fhir.Anonymizer.Stu3.CommandLineTool\Microsoft.Health.Fhir.Anonymizer.Stu3.CommandLineTool.csproj", "{DA3123C7-D0C4-4636-8A85-DF1F52A04794}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ignixa.Specification", "..\..\ignixa-fhir\src\Core\Ignixa.Specification\Ignixa.Specification.csproj", "{100D6943-0912-4F98-8DDC-4B4E76DB52A3}"
 EndProject
 Global
-	GlobalSection(SharedMSBuildProjectFiles) = preSolution
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool\Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool.projitems*{140255c7-6c80-4a3c-a248-ae8cdfdcf907}*SharedItemsImports = 13
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool\Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool.projitems*{14f63b12-5a81-4706-a0d9-f07693da3089}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests\Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests.projitems*{19e3e7a2-17a6-4708-b9f2-04a2c9968c83}*SharedItemsImports = 13
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests.projitems*{24ca7a36-95ff-4e86-9ed8-2c073576db7b}*SharedItemsImports = 13
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests\Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests.projitems*{25653f35-598c-4312-9c29-6f1e96df1ffe}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.Core\Microsoft.Health.Fhir.Anonymizer.Shared.Core.projitems*{3cdef833-6d92-4770-bceb-164a47a7270e}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests\Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests.projitems*{4047a680-a94f-4b50-bcd9-8f34838d23e4}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.Core\Microsoft.Health.Fhir.Anonymizer.Shared.Core.projitems*{54f67473-3873-4eb0-bdf1-1647ef224910}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.projitems*{57035793-441b-4347-935c-3d19ce52c709}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests.projitems*{60018a51-8d65-4599-8a0e-b691f94d5afa}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.Core\Microsoft.Health.Fhir.Anonymizer.Shared.Core.projitems*{8918ce75-f36e-4cb4-8232-12024a1e41ac}*SharedItemsImports = 13
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.UnitTests.projitems*{8bad1364-4c47-443a-95e9-db624fdf78c8}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests\Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests.projitems*{a83e59e1-d6b2-4fa4-a08b-a38276c1a7d0}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.projitems*{b1cc2f6c-f581-4495-8b38-adbfbb1a6c29}*SharedItemsImports = 13
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline\Microsoft.Health.Fhir.Anonymizer.Shared.AzureDataFactoryPipeline.projitems*{d75382e2-8e86-4bb5-a08f-5f2015db30e9}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool\Microsoft.Health.Fhir.Anonymizer.Shared.CommandLineTool.projitems*{da3123c7-d0c4-4636-8a85-df1f52a04794}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests\Microsoft.Health.Fhir.Anonymizer.Shared.FunctionalTests.projitems*{e3ae92aa-1c32-4533-b220-2c3db4b3bf66}*SharedItemsImports = 5
-		src\Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests\Microsoft.Health.Fhir.Anonymizer.Shared.Core.UnitTests.projitems*{f7a47fd1-bd24-41a6-b3c6-2dd062523271}*SharedItemsImports = 13
-	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{3CDEF833-6D92-4770-BCEB-164A47A7270E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3CDEF833-6D92-4770-BCEB-164A47A7270E}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3CDEF833-6D92-4770-BCEB-164A47A7270E}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3CDEF833-6D92-4770-BCEB-164A47A7270E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C5D189D4-737E-4CD7-9904-94399E58248A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C5D189D4-737E-4CD7-9904-94399E58248A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C5D189D4-737E-4CD7-9904-94399E58248A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C5D189D4-737E-4CD7-9904-94399E58248A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{25653F35-598C-4312-9C29-6F1E96DF1FFE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{25653F35-598C-4312-9C29-6F1E96DF1FFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{25653F35-598C-4312-9C29-6F1E96DF1FFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -83,18 +51,10 @@ Global
 		{E3AE92AA-1C32-4533-B220-2C3DB4B3BF66}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E3AE92AA-1C32-4533-B220-2C3DB4B3BF66}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E3AE92AA-1C32-4533-B220-2C3DB4B3BF66}.Release|Any CPU.Build.0 = Release|Any CPU
-		{54F67473-3873-4EB0-BDF1-1647EF224910}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{54F67473-3873-4EB0-BDF1-1647EF224910}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{54F67473-3873-4EB0-BDF1-1647EF224910}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{54F67473-3873-4EB0-BDF1-1647EF224910}.Release|Any CPU.Build.0 = Release|Any CPU
-		{A83E59E1-D6B2-4FA4-A08B-A38276C1A7D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{A83E59E1-D6B2-4FA4-A08B-A38276C1A7D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{A83E59E1-D6B2-4FA4-A08B-A38276C1A7D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{A83E59E1-D6B2-4FA4-A08B-A38276C1A7D0}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4047A680-A94F-4B50-BCD9-8F34838D23E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4047A680-A94F-4B50-BCD9-8F34838D23E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4047A680-A94F-4B50-BCD9-8F34838D23E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4047A680-A94F-4B50-BCD9-8F34838D23E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Release|Any CPU.Build.0 = Release|Any CPU
 		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -103,45 +63,47 @@ Global
 		{60018A51-8D65-4599-8A0E-B691F94D5AFA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{60018A51-8D65-4599-8A0E-B691F94D5AFA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{60018A51-8D65-4599-8A0E-B691F94D5AFA}.Release|Any CPU.Build.0 = Release|Any CPU
-		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{14F63B12-5A81-4706-A0D9-F07693DA3089}.Release|Any CPU.Build.0 = Release|Any CPU
-		{57035793-441B-4347-935C-3D19CE52C709}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{57035793-441B-4347-935C-3D19CE52C709}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{57035793-441B-4347-935C-3D19CE52C709}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{57035793-441B-4347-935C-3D19CE52C709}.Release|Any CPU.Build.0 = Release|Any CPU
-		{8BAD1364-4C47-443A-95E9-DB624FDF78C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{8BAD1364-4C47-443A-95E9-DB624FDF78C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8BAD1364-4C47-443A-95E9-DB624FDF78C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{8BAD1364-4C47-443A-95E9-DB624FDF78C8}.Release|Any CPU.Build.0 = Release|Any CPU
-		{DA3123C7-D0C4-4636-8A85-DF1F52A04794}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{DA3123C7-D0C4-4636-8A85-DF1F52A04794}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{DA3123C7-D0C4-4636-8A85-DF1F52A04794}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{DA3123C7-D0C4-4636-8A85-DF1F52A04794}.Release|Any CPU.Build.0 = Release|Any CPU
+		{71474B81-0988-4085-9098-0B33138953B2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{71474B81-0988-4085-9098-0B33138953B2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{71474B81-0988-4085-9098-0B33138953B2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{71474B81-0988-4085-9098-0B33138953B2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F782F5D-1694-4EEF-9329-573CF4E3EB47}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F782F5D-1694-4EEF-9329-573CF4E3EB47}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F782F5D-1694-4EEF-9329-573CF4E3EB47}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F782F5D-1694-4EEF-9329-573CF4E3EB47}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F752A4F8-F07F-446C-B7AA-A4CB5DF65886}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F752A4F8-F07F-446C-B7AA-A4CB5DF65886}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F752A4F8-F07F-446C-B7AA-A4CB5DF65886}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F752A4F8-F07F-446C-B7AA-A4CB5DF65886}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F336F11D-3D6C-4382-8CAD-CDA285971936}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F336F11D-3D6C-4382-8CAD-CDA285971936}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F336F11D-3D6C-4382-8CAD-CDA285971936}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F336F11D-3D6C-4382-8CAD-CDA285971936}.Release|Any CPU.Build.0 = Release|Any CPU
+		{35AC47A9-156A-441E-ADA0-92C6812F7846}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{35AC47A9-156A-441E-ADA0-92C6812F7846}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{35AC47A9-156A-441E-ADA0-92C6812F7846}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{35AC47A9-156A-441E-ADA0-92C6812F7846}.Release|Any CPU.Build.0 = Release|Any CPU
+		{100D6943-0912-4F98-8DDC-4B4E76DB52A3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{100D6943-0912-4F98-8DDC-4B4E76DB52A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{100D6943-0912-4F98-8DDC-4B4E76DB52A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{100D6943-0912-4F98-8DDC-4B4E76DB52A3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{3CDEF833-6D92-4770-BCEB-164A47A7270E} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
+		{C5D189D4-737E-4CD7-9904-94399E58248A} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
 		{25653F35-598C-4312-9C29-6F1E96DF1FFE} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
 		{E3AE92AA-1C32-4533-B220-2C3DB4B3BF66} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
-		{8918CE75-F36E-4CB4-8232-12024A1E41AC} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
-		{F7A47FD1-BD24-41A6-B3C6-2DD062523271} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
-		{19E3E7A2-17A6-4708-B9F2-04A2C9968C83} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
-		{54F67473-3873-4EB0-BDF1-1647EF224910} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
-		{A83E59E1-D6B2-4FA4-A08B-A38276C1A7D0} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
-		{4047A680-A94F-4B50-BCD9-8F34838D23E4} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
+		{14F63B12-5A81-4706-A0D9-F07693DA3089} = {4273D1F5-D916-4291-8B60-7D74202D425E}
 		{D75382E2-8E86-4BB5-A08F-5F2015DB30E9} = {4273D1F5-D916-4291-8B60-7D74202D425E}
 		{60018A51-8D65-4599-8A0E-B691F94D5AFA} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{14F63B12-5A81-4706-A0D9-F07693DA3089} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{B1CC2F6C-F581-4495-8B38-ADBFBB1A6C29} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{24CA7A36-95FF-4E86-9ED8-2C073576DB7B} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{140255C7-6C80-4A3C-A248-AE8CDFDCF907} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{57035793-441B-4347-935C-3D19CE52C709} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{8BAD1364-4C47-443A-95E9-DB624FDF78C8} = {4273D1F5-D916-4291-8B60-7D74202D425E}
-		{DA3123C7-D0C4-4636-8A85-DF1F52A04794} = {4273D1F5-D916-4291-8B60-7D74202D425E}
+		{71474B81-0988-4085-9098-0B33138953B2} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
+		{5F782F5D-1694-4EEF-9329-573CF4E3EB47} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
+		{F752A4F8-F07F-446C-B7AA-A4CB5DF65886} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
+		{F336F11D-3D6C-4382-8CAD-CDA285971936} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
+		{35AC47A9-156A-441E-ADA0-92C6812F7846} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
+		{100D6943-0912-4F98-8DDC-4B4E76DB52A3} = {BE752207-CC25-4CB2-A2A5-65EB7B415E44}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {19A940B3-FA97-4729-AC91-EE68070BCFC1}

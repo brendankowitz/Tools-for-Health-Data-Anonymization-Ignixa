@@ -1,71 +1,74 @@
-﻿using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+using System.Text.Json;
 using Microsoft.Health.Fhir.Anonymizer.Core.AnonymizerConfigurations;
 using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core
+namespace Microsoft.Health.Fhir.Anonymizer.Core;
+
+public sealed class AnonymizerConfigurationManager
 {
-    public sealed class AnonymizerConfigurationManager
+    private readonly AnonymizerConfigurationValidator _validator = new();
+    private readonly AnonymizerConfiguration _configuration;
+
+    public AnonymizationFhirPathRule[] FhirPathRules { get; private set; } = null!;
+    public AnonymizerConfiguration Configuration => _configuration;
+
+    public AnonymizerConfigurationManager(AnonymizerConfiguration configuration)
     {
-        private readonly AnonymizerConfigurationValidator _validator = new AnonymizerConfigurationValidator();
-        private readonly AnonymizerConfiguration _configuration;
+        _validator.Validate(configuration);
+        configuration.GenerateDefaultParametersIfNotConfigured();
 
-        public AnonymizationFhirPathRule[] FhirPathRules { get; private set; } = null;
-        public AnonymizerConfiguration Configuration { get { return _configuration; } }
+        _configuration = configuration;
 
-        public AnonymizerConfigurationManager(AnonymizerConfiguration configuration)
+        FhirPathRules = _configuration.FhirPathRules
+            .Select(entry => AnonymizationFhirPathRule.CreateAnonymizationFhirPathRule(entry))
+            .ToArray();
+    }
+
+    public static AnonymizerConfigurationManager CreateFromSettingsInJson(string settingsInJson)
+    {
+        try
         {
-            _validator.Validate(configuration);
-            configuration.GenerateDefaultParametersIfNotConfigured();
-
-            _configuration = configuration;
-
-            FhirPathRules = _configuration.FhirPathRules.Select(entry => AnonymizationFhirPathRule.CreateAnonymizationFhirPathRule(entry)).ToArray();
-        }
-
-        public static AnonymizerConfigurationManager CreateFromSettingsInJson(string settingsInJson)
-        {
-            try
+            var options = new JsonSerializerOptions
             {
-                JsonLoadSettings settings = new JsonLoadSettings
-                {
-                    DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
-                };
-                var token = JToken.Parse(settingsInJson, settings);
-                var configuration = token.ToObject<AnonymizerConfiguration>();
-                return new AnonymizerConfigurationManager(configuration);
-            }
-            catch (JsonException innerException)
+                PropertyNameCaseInsensitive = true,
+                AllowTrailingCommas = true,
+                ReadCommentHandling = JsonCommentHandling.Skip
+            };
+
+            var configuration = JsonSerializer.Deserialize<AnonymizerConfiguration>(settingsInJson, options);
+            if (configuration is null)
             {
-                throw new AnonymizerConfigurationException($"Failed to parse configuration file", innerException);
+                throw new AnonymizerConfigurationException("Configuration deserialized to null.");
             }
-        }
 
-        public static AnonymizerConfigurationManager CreateFromConfigurationFile(string configFilePath)
+            return new AnonymizerConfigurationManager(configuration);
+        }
+        catch (JsonException innerException)
         {
-            try
-            {
-                var content = File.ReadAllText(configFilePath);
-
-                return CreateFromSettingsInJson(content);
-            }
-            catch (IOException innerException)
-            {
-                throw new AnonymizerConfigurationException($"Failed to read configuration file {configFilePath}", innerException);
-            }
+            throw new AnonymizerConfigurationException("Failed to parse configuration file", innerException);
         }
+    }
 
-        public ParameterConfiguration GetParameterConfiguration()
+    public static AnonymizerConfigurationManager CreateFromConfigurationFile(string configFilePath)
+    {
+        try
         {
-            return _configuration.ParameterConfiguration;
+            var content = File.ReadAllText(configFilePath);
+            return CreateFromSettingsInJson(content);
         }
-
-        public void SetDateShiftKeyPrefix(string prefix)
+        catch (IOException innerException)
         {
-            _configuration.ParameterConfiguration.DateShiftKeyPrefix = prefix;
+            throw new AnonymizerConfigurationException($"Failed to read configuration file {configFilePath}", innerException);
         }
+    }
+
+    public ParameterConfiguration GetParameterConfiguration()
+    {
+        return _configuration.ParameterConfiguration;
+    }
+
+    public void SetDateShiftKeyPrefix(string prefix)
+    {
+        _configuration.ParameterConfiguration.DateShiftKeyPrefix = prefix;
     }
 }

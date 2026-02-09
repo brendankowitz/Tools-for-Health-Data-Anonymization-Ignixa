@@ -1,17 +1,16 @@
-﻿using Hl7.Fhir.ElementModel;
+using Ignixa.Abstractions;
+using Ignixa.Serialization.SourceNodes;
 
-namespace Microsoft.Health.Fhir.Anonymizer.Core.Visitors
+namespace Microsoft.Health.Fhir.Anonymizer.Core.Visitors;
+
+public abstract class AbstractElementNodeVisitor
 {
-    public abstract class AbstractElementNodeVisitor
+    public virtual bool Visit(ResourceJsonNode resource, IElement node)
     {
-        public virtual bool Visit(ElementNode node)
-        {
-            return true;
-        }
+        return true;
+    }
 
-        public virtual void EndVisit(ElementNode node)
-        {
-            
-        }
+    public virtual void EndVisit(ResourceJsonNode resource, IElement node)
+    {
     }
 }

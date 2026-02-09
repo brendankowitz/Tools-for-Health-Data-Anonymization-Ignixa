@@ -1,80 +1,76 @@
-﻿using System;
+using System;
 using System.IO;
-using Hl7.FhirPath;
+using Ignixa.Specification.Generated;
 using Microsoft.Health.Fhir.Anonymizer.Core;
 using Microsoft.Health.Fhir.Anonymizer.Core.Exceptions;
-using Microsoft.Health.Fhir.Anonymizer.Core.Extensions;
 using Xunit;
 
 namespace Microsoft.Health.Fhir.Anonymizer.FunctionalTests
 {
     public class ResourceTests
     {
-        public ResourceTests()
-        {
-            FhirPathCompiler.DefaultSymbolTable.AddExtensionSymbols();
-        }
-        
+        private readonly R4CoreSchemaProvider _schema = new();
+
         [Fact]
         public void GivenAPatientResource_WhenAnonymizing_ThenAnonymizedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-config.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-config.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-basic.json"), ResourceTestsFile("patient-basic-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResource_WhenRedactAll_ThenRedactedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "redact-all-config.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "redact-all-config.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-basic.json"), ResourceTestsFile("patient-redact-all-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResourceWithSpecialContents_WhenAnonymizing_ThenAnonymizedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-config.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-config.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-special-content.json"), ResourceTestsFile("patient-special-content-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResourceWithNullDatetime_WhenAnonymizing_ThenAnonymizedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-config.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-config.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-null-date.json"), ResourceTestsFile("patient-null-date-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResource_WhenAnonymizingWithNoPartialRedactConfig_ThenAnonymizedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-no-partial-config.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "common-no-partial-config.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-no-partial.json"), ResourceTestsFile("patient-no-partial-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResource_WhenAnonymizingWithPrimitiveSubstituteConfig_ThenAnonymizedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-primitive.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-primitive.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-substitute-primitive.json"), ResourceTestsFile("patient-substitute-primitive-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResource_WhenAnonymizingWithComplexSubstituteConfig_ThenAnonymizedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-complex.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-complex.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-substitute-complex.json"), ResourceTestsFile("patient-substitute-complex-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResource_WhenAnonymizingWithConflictRulesSubstituteConfig_ThenAnonymizedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-conflict-rules.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-conflict-rules.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-substitute-conflict-rules.json"), ResourceTestsFile("patient-substitute-conflict-rules-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResource_WhenAnonymizingWithGeneralizeConfig_ThenAnonymizedJsonShouldBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "generalize-patient-config.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "generalize-patient-config.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-generalize.json"), ResourceTestsFile("patient-generalize-target.json"));
         }
 
@@ -82,24 +78,24 @@ namespace Microsoft.Health.Fhir.Anonymizer.FunctionalTests
         public void GivenAPatientResource_WhenAnonymizingWithMultipleSubstituteConfig_ThenAnonymizedJsonShouldBeReturned()
         {
             // Child node is substituted first
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-multiple.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-multiple.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-substitute-multiple.json"), ResourceTestsFile("patient-substitute-multiple-target.json"));
             // Parent node is substituted first
-            engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-multiple-2.json"));
+            engine = new AnonymizerEngine(Path.Combine("Configurations", "substitute-multiple-2.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-substitute-multiple-2.json"), ResourceTestsFile("patient-substitute-multiple-2-target.json"));
         }
 
         [Fact]
         public void GivenAPatientResource_WhenAnonymizingWithProcessingError_IfSkip_EmptyResultWillBeReturned()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "configuration-skip-processing-error.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "configuration-skip-processing-error.json"), _schema);
             FunctionalTestUtility.VerifySingleJsonResourceFromFile(engine, ResourceTestsFile("patient-basic.json"), ResourceTestsFile("patient-empty.json"));
         }
 
         [Fact]
         public void GivenAPatientResource_WhenAnonymizingWithProcessingError_IfRaise_ExceptionWillBeThrown()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "configuration-raise-processing-error.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "configuration-raise-processing-error.json"), _schema);
             string testContent = File.ReadAllText(ResourceTestsFile("patient-basic.json"));
             Assert.Throws<AnonymizerProcessingException>(() => engine.AnonymizeJson(testContent));
         }
@@ -107,10 +103,11 @@ namespace Microsoft.Health.Fhir.Anonymizer.FunctionalTests
         [Fact]
         public void GivenAPatientResource_WhenAnonymizingWithProcessingError_IfParameterNotGiven_ExceptionWillBeThrown()
         {
-            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "configuration-without-processing-error.json"));
+            AnonymizerEngine engine = new AnonymizerEngine(Path.Combine("Configurations", "configuration-without-processing-error.json"), _schema);
             string testContent = File.ReadAllText(ResourceTestsFile("patient-basic.json"));
             Assert.Throws<AnonymizerProcessingException>(() => engine.AnonymizeJson(testContent));
         }
+
         private string ResourceTestsFile(string fileName)
         {
             return Path.Combine("TestResources", fileName);
